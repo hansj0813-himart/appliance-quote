@@ -787,7 +787,7 @@
             <div class="sres">
               <span class="k">36개월 총 지원금</span>
               <span class="v"><span id="sub36Support">0</span><span class="u">원</span></span>
-              <span class="s">구좌당 720,000원 · 최대 8,640,000원</span>
+              <span class="s" id="sub36SupportNote">미적용</span>
             </div>
             <div class="sres" id="sub36MemberCell" hidden>
               <span class="k">36개월 카드 혜택(캐시백)</span>
@@ -1127,6 +1127,7 @@
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
     el.sub36Support.textContent = won(s.support36);
+    el.sub36SupportNote.textContent = s.units > 0 ? '월 ' + won(s.support) + '원 × 36' : '미적용';
     el.sub36CardCell.hidden = s.cardSel !== 'hiclass';
     el.sub36Card.textContent = won(s.card36);
     el.sub36MemberCell.hidden = s.cardSel !== 'members';
@@ -1676,6 +1677,7 @@
     el.sub36Total = $('sub36Total');
     el.sub36TotalNote = $('sub36TotalNote');
     el.sub36Support = $('sub36Support');
+    el.sub36SupportNote = $('sub36SupportNote');
     el.sub36CardCell = $('sub36CardCell');
     el.sub36Card = $('sub36Card');
     el.sub36MemberCell = $('sub36MemberCell');
