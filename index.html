@@ -388,6 +388,7 @@
   /* ── 구독 · 프리드라이프 결합 ─────────────── */
   .sub-grid { display: grid; gap: 12px; margin-top: 12px; min-width: 0; }
   .sub-form { display: grid; gap: 12px; min-width: 0; }
+  .sub-out { display: grid; gap: 12px; min-width: 0; }
   .step { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
   .step-btn {
     appearance: none;
@@ -438,6 +439,49 @@
   .sres .v .u { font-size: .8em; font-weight: 500; color: var(--quiet); margin-left: 1px; }
   .sres .s { display: block; margin-top: 2px; font-size: 11.5px; color: var(--quiet); line-height: 1.35; }
   .sres.good .v { color: var(--good); }
+  .subres .sres:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  .apply36 {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 2px;
+    padding: 0 12px;
+    border-radius: var(--r-in);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: transform 120ms ease-out, background 160ms ease-out;
+    cursor: pointer;
+  }
+  .apply36:active { transform: scale(.97); }
+  .apply36 .val { font-size: 13px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .apply36.applied { background: var(--key); color: var(--on-key); }
+  .apply36.applied .val { color: var(--on-key); }
+
+  .sub36 {
+    padding: 12px;
+    border-radius: var(--r-in);
+    background: var(--fill);
+    min-width: 0;
+  }
+  .sub36-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .sub36-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .sub36-mode { font-size: 11.5px; color: var(--quiet); text-align: right; }
+  .sub36-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+    margin-top: 10px;
+    min-width: 0;
+  }
+  .sub36-grid.solo { grid-template-columns: minmax(0, 1fr); }
 
   .calc-line {
     margin: 16px 0 0;
@@ -609,10 +653,11 @@
 
     <div class="sub-grid">
       <div class="sub-form">
-        <label class="field">
-          <span class="lb">월 가전 구독료</span>
+        <div class="field">
+          <label class="lb" for="subMonthly">월 가전 구독료</label>
           <span class="money"><input id="subMonthly" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
-        </label>
+          <button class="apply36" id="apply36Btn" type="button"><span>실체감가 ÷ 36개월 적용</span><span class="val" id="apply36Val">0원</span></button>
+        </div>
         <div class="field">
           <span class="lb" id="unitsLb">프리드라이프 구좌 수</span>
           <div class="step" role="group" aria-labelledby="unitsLb">
@@ -631,26 +676,52 @@
         </div>
       </div>
 
-      <div class="subres">
-        <div class="sres">
-          <span class="k">월 구독료 지원금</span>
-          <span class="v"><span id="subSupport">0</span><span class="u">원</span></span>
-          <span class="s">구좌당 20,000원 · 최대 240,000원</span>
+      <div class="sub-out">
+        <div class="subres">
+          <div class="sres">
+            <span class="k">월 구독료 지원금</span>
+            <span class="v"><span id="subSupport">0</span><span class="u">원</span></span>
+            <span class="s">구좌당 20,000원 · 최대 240,000원</span>
+          </div>
+          <div class="sres">
+            <span class="k">월 납입액 (적금성)</span>
+            <span class="v"><span id="subPay">0</span><span class="u">원</span></span>
+            <span class="s">90개월 납입 + 30개월 거치</span>
+          </div>
+          <div class="sres">
+            <span class="k">만기 100% 환급금</span>
+            <span class="v"><span id="subRefund">0</span><span class="u">원</span></span>
+            <span class="s">120개월 만기 · 구좌당 3,600,000원</span>
+          </div>
         </div>
-        <div class="sres">
-          <span class="k">월 납입액 (적금성)</span>
-          <span class="v"><span id="subPay">0</span><span class="u">원</span></span>
-          <span class="s">90개월 납입 + 30개월 거치</span>
-        </div>
-        <div class="sres">
-          <span class="k">만기 100% 환급금</span>
-          <span class="v"><span id="subRefund">0</span><span class="u">원</span></span>
-          <span class="s">120개월 만기 · 구좌당 3,600,000원</span>
-        </div>
-        <div class="sres" id="subNetCell" hidden>
-          <span class="k">실 부담 구독료</span>
-          <span class="v" id="subNet">0<span class="u">원</span></span>
-          <span class="s" id="subNetNote">월 구독료 − 월 지원금</span>
+
+        <div class="sub36">
+          <div class="sub36-head">
+            <span class="sub36-title">36개월 기준</span>
+            <span class="sub36-mode" id="sub36Mode">월 구독료 미입력</span>
+          </div>
+          <div class="sub36-grid solo" id="sub36Grid">
+            <div class="sres" id="sub36TotalCell" hidden>
+              <span class="k">36개월 총 구독료</span>
+              <span class="v"><span id="sub36Total">0</span><span class="u">원</span></span>
+              <span class="s" id="sub36TotalNote">월 구독료 × 36</span>
+            </div>
+            <div class="sres">
+              <span class="k">36개월 총 지원금</span>
+              <span class="v"><span id="sub36Support">0</span><span class="u">원</span></span>
+              <span class="s">구좌당 720,000원 · 최대 8,640,000원</span>
+            </div>
+            <div class="sres" id="subNetCell" hidden>
+              <span class="k">월 실 부담 구독료</span>
+              <span class="v" id="subNet">0<span class="u">원</span></span>
+              <span class="s" id="subNetNote">월 구독료 − 월 지원금</span>
+            </div>
+            <div class="sres" id="sub36NetTCell" hidden>
+              <span class="k">36개월 실 부담 총액</span>
+              <span class="v"><span id="sub36NetT">0</span><span class="u">원</span></span>
+              <span class="s" id="sub36NetTNote">월 실 부담 × 36</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -899,28 +970,54 @@
     var refund = preedUnits * 3600000;
     var net = Math.max(0, fee - support);
     var full = fee > 0 && support >= fee;
-    return { units: preedUnits, fee: fee, support: support, pay: pay, refund: refund, net: net, full: full };
+    var total36 = fee * 36;
+    var support36 = support * 36;
+    var net36 = net * 36;
+    return {
+      units: preedUnits, fee: fee, support: support, pay: pay, refund: refund,
+      net: net, full: full, total36: total36, support36: support36, net36: net36
+    };
   }
 
   function updateSub() {
     var s = subCalc();
+    var c = calc();
+    var conv = Math.round(c.final / 36);
+    var isConv = s.fee > 0 && s.fee === conv;
     el.subSupport.textContent = won(s.support);
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
-    if (s.fee > 0) {
-      el.subNetCell.hidden = false;
+    el.sub36Support.textContent = won(s.support36);
+    el.sub36Total.textContent = won(s.total36);
+    el.sub36TotalNote.textContent = '월 ' + won(s.fee) + '원 × 36';
+    el.sub36NetT.textContent = won(s.net36);
+    el.apply36Val.textContent = won(conv) + '원';
+    el.apply36Btn.classList.toggle('applied', isConv);
+    el.sub36Mode.textContent = s.fee > 0 ? (isConv ? '36개월 환산 적용' : '직접 입력') : '월 구독료 미입력';
+
+    var hasFee = s.fee > 0;
+    el.subNetCell.hidden = !hasFee;
+    el.sub36TotalCell.hidden = !hasFee;
+    el.sub36NetTCell.hidden = !hasFee;
+    el.sub36Grid.classList.toggle('solo', !hasFee);
+    if (hasFee) {
       if (s.full) {
         el.subNetCell.classList.add('good');
         el.subNet.textContent = '구독료 전액 지원 (0원)';
         el.subNetNote.textContent = '월 지원금이 구독료 전액을 덮습니다';
+        el.sub36NetTCell.classList.add('good');
+        el.sub36NetTNote.textContent = '36개월 전액 지원';
       } else {
         el.subNetCell.classList.remove('good');
         el.subNet.innerHTML = won(s.net) + '<span class="u">원</span>';
         el.subNetNote.textContent = '월 구독료 − 월 지원금';
+        el.sub36NetTCell.classList.remove('good');
+        el.sub36NetTNote.textContent = '월 실 부담 × 36';
       }
     } else {
-      el.subNetCell.hidden = true;
       el.subNetCell.classList.remove('good');
+      el.sub36NetTCell.classList.remove('good');
+      el.sub36NetTNote.textContent = '월 실 부담 × 36';
     }
   }
 
@@ -1109,15 +1206,22 @@
 
     var s = subCalc();
     if (s.units > 0 || s.fee > 0) {
+      var conv = s.fee > 0 && s.fee === Math.round(c.final / 36);
       L.push('');
       L.push('[구독 · 프리드라이프 결합]');
-      L.push('월 구독료 ' + won(s.fee) + '원');
+      L.push('월 구독료 ' + won(s.fee) + '원' + (conv ? ' (36개월 환산)' : ''));
       L.push('프리드라이프 ' + s.units + '구좌');
       L.push('월 지원금 ' + won(s.support) + '원');
       L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
       L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
-      if (s.full) L.push('실 부담 구독료 없음 · 구독료 전액 지원 (0원)');
-      else L.push('실 부담 구독료 ' + won(s.net) + '원');
+      if (s.full) L.push('월 실 부담 구독료 없음 · 구독료 전액 지원 (0원)');
+      else L.push('월 실 부담 구독료 ' + won(s.net) + '원');
+      L.push('');
+      L.push('36개월 기준');
+      L.push('36개월 총 구독료 ' + won(s.total36) + '원');
+      L.push('36개월 총 지원금 ' + won(s.support36) + '원');
+      if (s.full) L.push('36개월 실 부담 총액 0원 (구독료 전액 지원)');
+      else L.push('36개월 실 부담 총액 ' + won(s.net36) + '원');
     }
 
     return L.join('\n');
@@ -1322,6 +1426,14 @@
       updateSub();
     });
 
+    el.apply36Btn.addEventListener('click', function () {
+      var c = calc();
+      var m = Math.round(c.final / 36);
+      el.subMonthly.value = m > 0 ? won(m) : '';
+      lsSet(K.subMonthly, String(m));
+      updateTotals();
+    });
+
     el.unitsMinus.addEventListener('click', function () { setUnits(preedUnits - 1); });
     el.unitsPlus.addEventListener('click', function () { setUnits(preedUnits + 1); });
     el.unitsQuick.addEventListener('click', function (e) {
@@ -1375,6 +1487,17 @@
     el.subNetCell = $('subNetCell');
     el.subNet = $('subNet');
     el.subNetNote = $('subNetNote');
+    el.apply36Btn = $('apply36Btn');
+    el.apply36Val = $('apply36Val');
+    el.sub36Mode = $('sub36Mode');
+    el.sub36Grid = $('sub36Grid');
+    el.sub36TotalCell = $('sub36TotalCell');
+    el.sub36Total = $('sub36Total');
+    el.sub36TotalNote = $('sub36TotalNote');
+    el.sub36Support = $('sub36Support');
+    el.sub36NetTCell = $('sub36NetTCell');
+    el.sub36NetT = $('sub36NetT');
+    el.sub36NetTNote = $('sub36NetTNote');
     el.snack = $('snack');
     el.snackText = $('snackText');
     el.undoBtn = $('undoBtn');
