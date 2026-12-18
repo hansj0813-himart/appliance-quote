@@ -91,14 +91,21 @@
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     height: 27px;
-    padding: 0 9px;
-    border-radius: 6px;
-    background: var(--brand);
-    color: #FFFFFF;
-    font-size: 12px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .brand-symbol {
+    display: block;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+  }
+  .brand-word {
+    font-size: 12.5px;
     font-weight: 800;
-    letter-spacing: .05em;
+    letter-spacing: .04em;
     line-height: 1;
   }
   .topbar-title {
@@ -636,7 +643,13 @@
 <main class="wrap">
 
   <header class="topbar">
-    <span class="brand-badge" aria-hidden="true">HI-MART</span>
+    <span class="brand-badge" role="img" aria-label="롯데">
+      <svg class="brand-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <circle cx="16" cy="16" r="15" fill="#E60012"/>
+        <path d="M12.4 8.4v10.4c0 2.05 1.55 3.6 3.6 3.6h6.4" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-word" aria-hidden="true">LOTTE</span>
+    </span>
     <h1 class="topbar-title">가전 실체감가 계산기</h1>
     <span class="topbar-tag">견적서</span>
   </header>
