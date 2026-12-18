@@ -514,19 +514,19 @@
 
     <div class="frows">
       <label class="field">
-        <span class="lb">패키지 추가할인</span>
+        <span class="lb">즉시할인</span>
         <span class="money"><input id="pkg" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
       </label>
       <label class="field">
-        <span class="lb">카드 청구·즉시할인</span>
+        <span class="lb">L.point</span>
         <span class="money"><input id="card" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
       </label>
       <label class="field">
-        <span class="lb">캐시백·포인트</span>
+        <span class="lb">현금캐시백</span>
         <span class="money"><input id="cashback" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
       </label>
       <label class="field">
-        <span class="lb">상품권·사은품 체감가</span>
+        <span class="lb">상품권</span>
         <span class="money"><input id="gift" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
       </label>
     </div>
@@ -535,9 +535,9 @@
       <span class="lb">할부</span>
       <div class="chips" id="chips" role="group" aria-label="할부 개월">
         <button class="chip" type="button" data-m="0" aria-pressed="true">일시불</button>
+        <button class="chip" type="button" data-m="3" aria-pressed="false">3개월</button>
+        <button class="chip" type="button" data-m="5" aria-pressed="false">5개월</button>
         <button class="chip" type="button" data-m="12" aria-pressed="false">12개월</button>
-        <button class="chip" type="button" data-m="24" aria-pressed="false">24개월</button>
-        <button class="chip" type="button" data-m="36" aria-pressed="false">36개월</button>
       </div>
     </div>
 
@@ -730,7 +730,7 @@
 
     var m = lsGet(K.months);
     months = m == null ? 0 : num(m);
-    if ([0, 12, 24, 36].indexOf(months) < 0) months = 0;
+    if ([0, 3, 5, 12].indexOf(months) < 0) months = 0;
   }
 
   /* ── 계산 ─────────────────────────────── */
@@ -923,10 +923,10 @@
     if (c.listT > 0) L.push('정상가 합계 ' + won(c.listT) + '원');
     L.push('매장할인가 합계 ' + won(c.storeT) + '원');
     if (c.storeDisc > 0) L.push('매장 할인 ' + won(c.storeDisc) + '원');
-    if (num(el.pkg.value) > 0) L.push('패키지 추가할인 ' + won(num(el.pkg.value)) + '원');
-    if (num(el.card.value) > 0) L.push('카드 청구·즉시할인 ' + won(num(el.card.value)) + '원');
-    if (num(el.cashback.value) > 0) L.push('캐시백·포인트 ' + won(num(el.cashback.value)) + '원');
-    if (num(el.gift.value) > 0) L.push('상품권·사은품 ' + won(num(el.gift.value)) + '원');
+    if (num(el.pkg.value) > 0) L.push('즉시할인 ' + won(num(el.pkg.value)) + '원');
+    if (num(el.card.value) > 0) L.push('L.point ' + won(num(el.card.value)) + '원');
+    if (num(el.cashback.value) > 0) L.push('현금캐시백 ' + won(num(el.cashback.value)) + '원');
+    if (num(el.gift.value) > 0) L.push('상품권 ' + won(num(el.gift.value)) + '원');
     L.push('총 혜택 ' + won(c.benefit) + '원' + (c.listT > 0 ? ' (' + c.rate.toFixed(1) + '%)' : ''));
 
     L.push('');
