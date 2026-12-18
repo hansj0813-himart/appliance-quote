@@ -5,21 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0F172A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231E3A8A'/%3E%3Cpath d='M8 6.5h8v11H8z' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 11h8M10.6 8.6v1.2M10.6 12.8v1.6' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#18191E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23E60012'/%3E%3Cpath d='M8 6.5h8v11H8z' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 11h8M10.6 8.6v1.2M10.6 12.8v1.6' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>가전 실체감가 계산기</title>
 <style>
   * { box-sizing: border-box; }
 
   :root {
-    --ground: #F6F7F9;
+    --ground: #F7F8FA;
     --card: #FFFFFF;
     --fill: #F3F4F6;
-    --text: #111214;
+    --text: #18191E;
     --quiet: #6B7078;
     --faint: #9AA0A8;
-    --key: #000000;
+    --key: #18191E;
     --on-key: #FFFFFF;
+    --brand: #E60012;
+    --brand-strong: #C80010;
+    --brand-tint: #FFF1F2;
+    --brand-text: #C80010;
     --red: #C0392B;
     --amber: #A75B00;
     --good: #1B6B3A;
@@ -36,6 +40,10 @@
       --faint: #7E8490;
       --key: #F4F5F7;
       --on-key: #111214;
+      --brand: #E60012;
+      --brand-strong: #C80010;
+      --brand-tint: #2A1416;
+      --brand-text: #FF6B74;
       --red: #FF7A6A;
       --amber: #F0B04C;
       --good: #7FD8A4;
@@ -70,20 +78,80 @@
     overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
   }
 
+  /* ── 상단 헤더 ─────────────────────────────── */
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 2px 2px 0;
+  }
+  .brand-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    height: 27px;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    line-height: 1;
+  }
+  .topbar-title {
+    margin: 0;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-tag {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--brand-tint);
+    color: var(--brand-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  @media (max-width: 340px) {
+    .topbar-tag { display: none; }
+  }
+
   /* ── 결과 카드 ───────────────────────────── */
   .hero {
     min-width: 0;
     border-radius: var(--r-card);
     padding: 20px 18px 18px;
     overflow: hidden;
-    background: #0F172A linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #0369A1 100%);
+    background: #16181D linear-gradient(135deg, #16181D 0%, #261419 60%, #7F1D1D 100%);
     color: #FFFFFF;
-    box-shadow: 0 10px 30px rgb(15 23 42 / .18);
+    box-shadow: 0 12px 32px rgb(24 25 30 / .22);
   }
   .hero-label {
     margin: 0 0 6px;
     font-size: 13px;
-    color: rgb(255 255 255 / .72);
+    color: rgb(255 255 255 / .74);
+  }
+  .hero-label::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #FF3B45;
+    margin-right: 7px;
+    vertical-align: 1px;
   }
   .hero-value {
     margin: 0;
@@ -158,7 +226,8 @@
     cursor: pointer;
   }
   .btn:active { transform: scale(.97); }
-  .btn.primary { background: #FFFFFF; color: #111214; }
+  .btn.primary { background: var(--brand); color: #FFFFFF; }
+  .btn.primary:hover { background: var(--brand-strong); }
   .btn.primary.ok { background: #D7F5E3; color: #11442C; }
   .btn.ghost { background: rgb(255 255 255 / .14); color: #FFFFFF; }
   .btn.ghost.armed { background: rgb(255 190 120 / .28); color: #FFE0B2; }
@@ -280,6 +349,7 @@
     padding: 12px 0 10px;
   }
   .field { display: grid; gap: 5px; min-width: 0; }
+  .field[hidden] { display: none; }
   .field > .lb { font-size: 12.5px; color: var(--quiet); line-height: 1.35; }
   .in {
     appearance: none;
@@ -314,7 +384,7 @@
     cursor: pointer;
   }
   .mini:active { transform: scale(.97); }
-  .mini.key { background: var(--key); color: var(--on-key); }
+  .mini.key { background: var(--brand); color: #FFFFFF; }
   .mini.del { color: var(--red); }
 
   .add {
@@ -383,7 +453,7 @@
     cursor: pointer;
   }
   .chip:active { transform: scale(.97); }
-  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .chip[aria-pressed="true"] { background: var(--brand); color: #FFFFFF; }
 
   /* ── 구독 · 프리드라이프 결합 ─────────────── */
   .sub-grid { display: grid; gap: 12px; margin-top: 12px; min-width: 0; }
@@ -416,7 +486,7 @@
     display: grid;
     place-items: center;
     border-radius: var(--r-in);
-    background: var(--fill);
+    background: var(--brand-tint);
     font-size: 16px;
     font-weight: 700;
   }
@@ -424,6 +494,8 @@
   .quick .chip { padding: 0 6px; font-size: 13px; }
   .card-chips { grid-template-columns: minmax(0, 1fr); }
   .card-chips .chip { padding: 4px 10px; font-size: 13.5px; line-height: 1.25; }
+  .member-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .member-tiers .chip { padding: 0 8px; }
 
   .subres {
     display: grid;
@@ -463,9 +535,9 @@
     cursor: pointer;
   }
   .apply36:active { transform: scale(.97); }
-  .apply36 .val { font-size: 13px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
-  .apply36.applied { background: var(--key); color: var(--on-key); }
-  .apply36.applied .val { color: var(--on-key); }
+  .apply36 .val { font-size: 13px; font-weight: 700; color: var(--brand-text); white-space: nowrap; }
+  .apply36.applied { background: var(--brand); color: #FFFFFF; }
+  .apply36.applied .val { color: #FFFFFF; }
 
   .sub36 {
     padding: 12px;
@@ -562,6 +634,12 @@
 </head>
 <body>
 <main class="wrap">
+
+  <header class="topbar">
+    <span class="brand-badge" aria-hidden="true">HI-MART</span>
+    <h1 class="topbar-title">가전 실체감가 계산기</h1>
+    <span class="topbar-tag">견적서</span>
+  </header>
 
   <section class="hero" aria-labelledby="heroLabel">
     <p class="hero-label" id="heroLabel">최종 실체감가</p>
@@ -684,6 +762,19 @@
             <button class="chip" type="button" data-c="hiclass" aria-pressed="false">롯데 HI클래스카드</button>
           </div>
         </div>
+        <div class="field" id="membersTierField" hidden>
+          <span class="lb" id="membersTierLb">롯데 멤버스카드 5% 캐시백 구간</span>
+          <div class="chips member-tiers" id="membersTier" role="group" aria-labelledby="membersTierLb">
+            <button class="chip" type="button" data-t="0" aria-pressed="true">미적용(0)</button>
+            <button class="chip" type="button" data-t="300" aria-pressed="false">300만원</button>
+            <button class="chip" type="button" data-t="500" aria-pressed="false">500만원</button>
+            <button class="chip" type="button" data-t="700" aria-pressed="false">700만원</button>
+            <button class="chip" type="button" data-t="1000" aria-pressed="false">1,000만원</button>
+            <button class="chip" type="button" data-t="1200" aria-pressed="false">1,200만원</button>
+            <button class="chip" type="button" data-t="1500" aria-pressed="false">1,500만원</button>
+            <button class="chip" type="button" data-t="2000" aria-pressed="false">2,000만원</button>
+          </div>
+        </div>
       </div>
 
       <div class="sub-out">
@@ -694,9 +785,9 @@
             <span class="s">구좌당 20,000원 · 최대 240,000원</span>
           </div>
           <div class="sres" id="subCardMemberCell" hidden>
-            <span class="k">구독 제휴카드</span>
-            <span class="v" id="subCardMemberV">롯데 멤버스카드 (실적혜택 없음)</span>
-            <span class="s">월 할인 0원</span>
+            <span class="k">롯데 멤버스카드 5% 캐시백</span>
+            <span class="v"><span id="subMembersCashback">0</span><span class="u">원</span></span>
+            <span class="s" id="subMembersCashbackNote">롯데 멤버스카드 (실적혜택 없음)</span>
           </div>
           <div class="sres" id="subCardCell" hidden>
             <span class="k">월 롯데 HI클래스카드 할인</span>
@@ -732,9 +823,9 @@
               <span class="s">구좌당 720,000원 · 최대 8,640,000원</span>
             </div>
             <div class="sres" id="sub36MemberCell" hidden>
-              <span class="k">36개월 카드 할인</span>
-              <span class="v">0<span class="u">원</span></span>
-              <span class="s">롯데 멤버스카드 (실적혜택 없음)</span>
+              <span class="k">36개월 카드 혜택(캐시백)</span>
+              <span class="v"><span id="sub36MemberCashback">0</span><span class="u">원</span></span>
+              <span class="s" id="sub36MemberNote">롯데 멤버스카드 (실적혜택 없음)</span>
             </div>
             <div class="sres" id="sub36CardCell" hidden>
               <span class="k">36개월 카드 할인</span>
@@ -747,7 +838,7 @@
               <span class="s" id="subNetNote">월 구독료 − 월 지원금</span>
             </div>
             <div class="sres" id="sub36NetTCell" hidden>
-              <span class="k">36개월 실 부담 총액</span>
+              <span class="k" id="sub36NetTK">36개월 실 부담 총액</span>
               <span class="v"><span id="sub36NetT">0</span><span class="u">원</span></span>
               <span class="s" id="sub36NetTNote">월 실 부담 × 36</span>
             </div>
@@ -780,7 +871,8 @@
     months: 'aq_months',
     subMonthly: 'aq_sub_monthly',
     preedUnits: 'aq_preed_units',
-    subCard: 'aq_sub_card'
+    subCard: 'aq_sub_card',
+    membersTier: 'aq_sub_members_tier'
   };
 
   var DEFAULTS = [
@@ -875,7 +967,10 @@
   var months = 0;
   var preedUnits = 0;
   var subCard = 'none';
+  var membersTier = 0;
+  var MEMBERS_TIERS = [0, 300, 500, 700, 1000, 1200, 1500, 2000];
   var CARD_DISC = 18000;
+  var CARD_CASHBACK_RATE = 0.05;
   var uidSeq = 1;
   var armedReset = false;
   var armTimer = 0;
@@ -957,7 +1052,21 @@
     preedUnits = pu == null ? 0 : Math.max(0, Math.min(12, num(pu)));
 
     subCard = normCard(lsGet(K.subCard));
+    membersTier = normMembersTier(lsGet(K.membersTier));
   }
+
+  /* '0' | '300' | ... | '2000' (만원 단위). 그 밖의 값은 0 */
+  function normMembersTier(v) {
+    var n = num(v);
+    return MEMBERS_TIERS.indexOf(n) >= 0 ? n : 0;
+  }
+
+  /* 구간 금액(만원) × 0.05 */
+  function membersCashback(tier) {
+    return Math.round(tier * 10000 * CARD_CASHBACK_RATE);
+  }
+
+  function tierName(tier) { return won(tier) + '만원'; }
 
   /* 'none' | 'members' | 'hiclass'. 이전 boolean('true'/'false') 값도 호환 */
   function normCard(v) {
@@ -1011,16 +1120,19 @@
     var pay = preedUnits * 40000;
     var refund = preedUnits * 3600000;
     var card = subCard === 'hiclass' ? CARD_DISC : 0;
+    var tier = subCard === 'members' ? membersTier : 0;
+    var cashback = membersCashback(tier);
     var net = Math.max(0, fee - support - card);
-    var full = fee > 0 && (support + card) >= fee;
-    var fullByCard = full && support < fee;
     var total36 = fee * 36;
     var support36 = support * 36;
     var card36 = card * 36;
-    var net36 = net * 36;
+    var net36 = Math.max(0, net * 36 - cashback);
+    var full = fee > 0 && (support36 + card36 + cashback) >= total36;
+    var fullByCard = full && support < fee;
     return {
       units: preedUnits, fee: fee, support: support, pay: pay, refund: refund,
       cardSel: subCard, cardOn: subCard !== 'none', card: card, card36: card36,
+      membersTier: tier, cashback: cashback,
       net: net, full: full, fullByCard: fullByCard,
       total36: total36, support36: support36, net36: net36
     };
@@ -1035,21 +1147,34 @@
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
     el.subCardMemberCell.hidden = s.cardSel !== 'members';
+    el.membersTierField.hidden = s.cardSel !== 'members';
+    el.subMembersCashback.textContent = won(s.cashback);
+    el.subMembersCashbackNote.textContent = s.membersTier > 0
+      ? tierName(s.membersTier) + ' 구간 · 5%'
+      : '롯데 멤버스카드 (실적혜택 없음)';
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
     el.sub36Support.textContent = won(s.support36);
     el.sub36CardCell.hidden = s.cardSel !== 'hiclass';
     el.sub36Card.textContent = won(s.card36);
     el.sub36MemberCell.hidden = s.cardSel !== 'members';
+    el.sub36MemberCashback.textContent = won(s.cashback);
+    el.sub36MemberNote.textContent = s.membersTier > 0
+      ? tierName(s.membersTier) + ' 구간 · 5%'
+      : '롯데 멤버스카드 (실적혜택 없음)';
     el.sub36Total.textContent = won(s.total36);
     el.sub36TotalNote.textContent = '월 ' + won(s.fee) + '원 × 36';
     el.sub36NetT.textContent = won(s.net36);
+    el.sub36NetTK.textContent = (s.cardSel === 'members' && s.cashback > 0)
+      ? '36개월 실 부담 총액(캐시백 반영)'
+      : '36개월 실 부담 총액';
     el.apply36Val.textContent = won(conv) + '원';
     el.apply36Btn.classList.toggle('applied', isConv);
     el.sub36Mode.textContent = s.fee > 0 ? (isConv ? '36개월 환산 적용' : '직접 입력') : '월 구독료 미입력';
 
     var hasFee = s.fee > 0;
-    var showNet = hasFee || s.cardSel === 'hiclass';
+    var hasMembersCb = s.cardSel === 'members' && s.cashback > 0;
+    var showNet = hasFee || s.cardSel === 'hiclass' || hasMembersCb;
     el.subNetCell.hidden = !showNet;
     el.sub36TotalCell.hidden = !hasFee;
     el.sub36NetTCell.hidden = !showNet;
@@ -1059,7 +1184,7 @@
         el.subNetCell.classList.add('good');
         el.subNet.textContent = s.fullByCard ? '구독료 전액 할인 (0원)' : '구독료 전액 지원 (0원)';
         el.subNetNote.textContent = s.fullByCard
-          ? '월 지원금 + 카드 할인으로 구독료 전액 할인'
+          ? (hasMembersCb ? '월 지원금 + 5% 캐시백으로 구독료 전액 할인' : '월 지원금 + 카드 할인으로 구독료 전액 할인')
           : '월 지원금이 구독료 전액을 덮습니다';
         el.sub36NetTCell.classList.add('good');
         el.sub36NetTNote.textContent = s.fullByCard ? '36개월 전액 할인' : '36개월 전액 지원';
@@ -1068,7 +1193,7 @@
         el.subNet.innerHTML = won(s.net) + '<span class="u">원</span>';
         el.subNetNote.textContent = s.cardSel === 'hiclass' ? '월 구독료 − 월 지원금 − 카드 할인' : '월 구독료 − 월 지원금';
         el.sub36NetTCell.classList.remove('good');
-        el.sub36NetTNote.textContent = '월 실 부담 × 36';
+        el.sub36NetTNote.textContent = hasMembersCb ? '월 실 부담 × 36 − 5% 캐시백' : '월 실 부담 × 36';
       }
     } else {
       el.subNetCell.classList.remove('good');
@@ -1088,6 +1213,20 @@
     subCard = normCard(id);
     lsSet(K.subCard, subCard);
     renderCardDisc();
+    updateSub();
+  }
+
+  function renderMembersTier() {
+    var btns = el.membersTier.querySelectorAll('.chip');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', String(num(btns[i].getAttribute('data-t')) === membersTier));
+    }
+  }
+
+  function setMembersTier(v) {
+    membersTier = normMembersTier(v);
+    lsSet(K.membersTier, String(membersTier));
+    renderMembersTier();
     updateSub();
   }
 
@@ -1283,7 +1422,10 @@
       L.push('프리드라이프 ' + s.units + '구좌');
       L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
-      else if (s.cardSel === 'members') L.push('롯데 멤버스카드 (실적혜택 없음) · 월 할인 0원');
+      else if (s.cardSel === 'members') {
+        if (s.cashback > 0) L.push('롯데 멤버스카드 5% 캐시백 (' + tierName(s.membersTier) + ' 구간) ' + won(s.cashback) + '원');
+        else L.push('롯데 멤버스카드 (실적혜택 없음) · 월 할인 0원');
+      }
       L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
       L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
       if (s.full) L.push('월 실 부담 구독료 없음 · ' + (s.fullByCard ? '구독료 전액 할인 (0원)' : '구독료 전액 지원 (0원)'));
@@ -1293,9 +1435,14 @@
       L.push('36개월 총 구독료 ' + won(s.total36) + '원');
       L.push('36개월 총 지원금 ' + won(s.support36) + '원');
       if (s.cardSel === 'hiclass') L.push('36개월 카드 할인 ' + won(s.card36) + '원');
-      else if (s.cardSel === 'members') L.push('36개월 카드 할인 0원');
-      if (s.full) L.push('36개월 실 부담 총액 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
-      else L.push('36개월 실 부담 총액 ' + won(s.net36) + '원');
+      else if (s.cardSel === 'members') {
+        if (s.cashback > 0) L.push('36개월 카드 혜택(캐시백) ' + won(s.cashback) + '원');
+        else L.push('36개월 카드 할인 0원');
+      }
+      var netLabel = (s.cardSel === 'members' && s.cashback > 0)
+        ? '36개월 실 부담 총액(캐시백 반영)' : '36개월 실 부담 총액';
+      if (s.full) L.push(netLabel + ' 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
+      else L.push(netLabel + ' ' + won(s.net36) + '원');
     }
 
     return L.join('\n');
@@ -1411,16 +1558,19 @@
 
     preedUnits = 0;
     subCard = 'none';
+    membersTier = 0;
     el.subMonthly.value = '';
     lsSet(K.subMonthly, '0');
     lsSet(K.preedUnits, '0');
     lsSet(K.subCard, 'none');
+    lsSet(K.membersTier, '0');
 
     hideFallback();
     hideSnack();
     renderItems();
     renderChips();
     renderCardDisc();
+    renderMembersTier();
     renderUnits();
     updateTotals();
     el.sr.textContent = '새 견적으로 초기화했습니다';
@@ -1525,6 +1675,12 @@
       setCard(btn.getAttribute('data-c'));
     });
 
+    el.membersTier.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-t]');
+      if (!btn) return;
+      setMembersTier(num(btn.getAttribute('data-t')));
+    });
+
     el.copyBtn.addEventListener('click', copySummary);
     el.fallbackClose.addEventListener('click', hideFallback);
     el.resetBtn.addEventListener('click', onReset);
@@ -1564,6 +1720,10 @@
     el.subCardCell = $('subCardCell');
     el.subCardDisc = $('subCardDisc');
     el.subCardMemberCell = $('subCardMemberCell');
+    el.subMembersCashback = $('subMembersCashback');
+    el.subMembersCashbackNote = $('subMembersCashbackNote');
+    el.membersTierField = $('membersTierField');
+    el.membersTier = $('membersTier');
     el.unitsMinus = $('unitsMinus');
     el.unitsPlus = $('unitsPlus');
     el.unitsVal = $('unitsVal');
@@ -1585,7 +1745,10 @@
     el.sub36CardCell = $('sub36CardCell');
     el.sub36Card = $('sub36Card');
     el.sub36MemberCell = $('sub36MemberCell');
+    el.sub36MemberCashback = $('sub36MemberCashback');
+    el.sub36MemberNote = $('sub36MemberNote');
     el.sub36NetTCell = $('sub36NetTCell');
+    el.sub36NetTK = $('sub36NetTK');
     el.sub36NetT = $('sub36NetT');
     el.sub36NetTNote = $('sub36NetTNote');
     el.snack = $('snack');
@@ -1598,6 +1761,7 @@
     renderItems();
     renderChips();
     renderCardDisc();
+    renderMembersTier();
     renderUnits();
     updateTotals();
   }
