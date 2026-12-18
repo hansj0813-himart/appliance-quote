@@ -422,6 +422,8 @@
   }
   .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
   .quick .chip { padding: 0 6px; font-size: 13px; }
+  .card-chips { grid-template-columns: minmax(0, 1fr); }
+  .card-chips .chip { padding: 4px 10px; font-size: 13.5px; line-height: 1.25; }
 
   .subres {
     display: grid;
@@ -674,6 +676,14 @@
             <button class="chip" type="button" data-u="12" aria-pressed="false">12구좌</button>
           </div>
         </div>
+        <div class="field">
+          <span class="lb" id="cardDiscLb">구독 제휴카드 · 롯데 HI클래스카드 (월 30만원 실적 시 -18,000원/월)</span>
+          <div class="chips card-chips" id="cardDisc" role="group" aria-labelledby="cardDiscLb">
+            <button class="chip" type="button" data-c="none" aria-pressed="true">미적용</button>
+            <button class="chip" type="button" data-c="members" aria-pressed="false">롯데 멤버스카드</button>
+            <button class="chip" type="button" data-c="hiclass" aria-pressed="false">롯데 HI클래스카드</button>
+          </div>
+        </div>
       </div>
 
       <div class="sub-out">
@@ -682,6 +692,16 @@
             <span class="k">월 구독료 지원금</span>
             <span class="v"><span id="subSupport">0</span><span class="u">원</span></span>
             <span class="s">구좌당 20,000원 · 최대 240,000원</span>
+          </div>
+          <div class="sres" id="subCardMemberCell" hidden>
+            <span class="k">구독 제휴카드</span>
+            <span class="v" id="subCardMemberV">롯데 멤버스카드 (실적혜택 없음)</span>
+            <span class="s">월 할인 0원</span>
+          </div>
+          <div class="sres" id="subCardCell" hidden>
+            <span class="k">월 롯데 HI클래스카드 할인</span>
+            <span class="v"><span id="subCardDisc">0</span><span class="u">원</span></span>
+            <span class="s">월 30만원 실적 시</span>
           </div>
           <div class="sres">
             <span class="k">월 납입액 (적금성)</span>
@@ -710,6 +730,16 @@
               <span class="k">36개월 총 지원금</span>
               <span class="v"><span id="sub36Support">0</span><span class="u">원</span></span>
               <span class="s">구좌당 720,000원 · 최대 8,640,000원</span>
+            </div>
+            <div class="sres" id="sub36MemberCell" hidden>
+              <span class="k">36개월 카드 할인</span>
+              <span class="v">0<span class="u">원</span></span>
+              <span class="s">롯데 멤버스카드 (실적혜택 없음)</span>
+            </div>
+            <div class="sres" id="sub36CardCell" hidden>
+              <span class="k">36개월 카드 할인</span>
+              <span class="v"><span id="sub36Card">0</span><span class="u">원</span></span>
+              <span class="s" id="sub36CardNote">롯데 HI클래스카드 -18,000원 × 36</span>
             </div>
             <div class="sres" id="subNetCell" hidden>
               <span class="k">월 실 부담 구독료</span>
@@ -749,7 +779,8 @@
     gift: 'aq_gift',
     months: 'aq_months',
     subMonthly: 'aq_sub_monthly',
-    preedUnits: 'aq_preed_units'
+    preedUnits: 'aq_preed_units',
+    subCard: 'aq_sub_card'
   };
 
   var DEFAULTS = [
@@ -843,6 +874,8 @@
   var editingId = null;
   var months = 0;
   var preedUnits = 0;
+  var subCard = 'none';
+  var CARD_DISC = 18000;
   var uidSeq = 1;
   var armedReset = false;
   var armTimer = 0;
@@ -922,6 +955,15 @@
     el.subMonthly.value = (sm == null || num(sm) === 0) ? '' : won(num(sm));
     var pu = lsGet(K.preedUnits);
     preedUnits = pu == null ? 0 : Math.max(0, Math.min(12, num(pu)));
+
+    subCard = normCard(lsGet(K.subCard));
+  }
+
+  /* 'none' | 'members' | 'hiclass'. 이전 boolean('true'/'false') 값도 호환 */
+  function normCard(v) {
+    if (v === 'members' || v === 'hiclass' || v === 'none') return v;
+    if (v === 'true') return 'hiclass';
+    return 'none';
   }
 
   /* ── 계산 ─────────────────────────────── */
@@ -968,14 +1010,19 @@
     var support = preedUnits * 20000;
     var pay = preedUnits * 40000;
     var refund = preedUnits * 3600000;
-    var net = Math.max(0, fee - support);
-    var full = fee > 0 && support >= fee;
+    var card = subCard === 'hiclass' ? CARD_DISC : 0;
+    var net = Math.max(0, fee - support - card);
+    var full = fee > 0 && (support + card) >= fee;
+    var fullByCard = full && support < fee;
     var total36 = fee * 36;
     var support36 = support * 36;
+    var card36 = card * 36;
     var net36 = net * 36;
     return {
       units: preedUnits, fee: fee, support: support, pay: pay, refund: refund,
-      net: net, full: full, total36: total36, support36: support36, net36: net36
+      cardSel: subCard, cardOn: subCard !== 'none', card: card, card36: card36,
+      net: net, full: full, fullByCard: fullByCard,
+      total36: total36, support36: support36, net36: net36
     };
   }
 
@@ -985,9 +1032,15 @@
     var conv = Math.round(c.final / 36);
     var isConv = s.fee > 0 && s.fee === conv;
     el.subSupport.textContent = won(s.support);
+    el.subCardCell.hidden = s.cardSel !== 'hiclass';
+    el.subCardDisc.textContent = won(s.card);
+    el.subCardMemberCell.hidden = s.cardSel !== 'members';
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
     el.sub36Support.textContent = won(s.support36);
+    el.sub36CardCell.hidden = s.cardSel !== 'hiclass';
+    el.sub36Card.textContent = won(s.card36);
+    el.sub36MemberCell.hidden = s.cardSel !== 'members';
     el.sub36Total.textContent = won(s.total36);
     el.sub36TotalNote.textContent = '월 ' + won(s.fee) + '원 × 36';
     el.sub36NetT.textContent = won(s.net36);
@@ -996,21 +1049,24 @@
     el.sub36Mode.textContent = s.fee > 0 ? (isConv ? '36개월 환산 적용' : '직접 입력') : '월 구독료 미입력';
 
     var hasFee = s.fee > 0;
-    el.subNetCell.hidden = !hasFee;
+    var showNet = hasFee || s.cardSel === 'hiclass';
+    el.subNetCell.hidden = !showNet;
     el.sub36TotalCell.hidden = !hasFee;
-    el.sub36NetTCell.hidden = !hasFee;
-    el.sub36Grid.classList.toggle('solo', !hasFee);
-    if (hasFee) {
+    el.sub36NetTCell.hidden = !showNet;
+    el.sub36Grid.classList.toggle('solo', !showNet);
+    if (showNet) {
       if (s.full) {
         el.subNetCell.classList.add('good');
-        el.subNet.textContent = '구독료 전액 지원 (0원)';
-        el.subNetNote.textContent = '월 지원금이 구독료 전액을 덮습니다';
+        el.subNet.textContent = s.fullByCard ? '구독료 전액 할인 (0원)' : '구독료 전액 지원 (0원)';
+        el.subNetNote.textContent = s.fullByCard
+          ? '월 지원금 + 카드 할인으로 구독료 전액 할인'
+          : '월 지원금이 구독료 전액을 덮습니다';
         el.sub36NetTCell.classList.add('good');
-        el.sub36NetTNote.textContent = '36개월 전액 지원';
+        el.sub36NetTNote.textContent = s.fullByCard ? '36개월 전액 할인' : '36개월 전액 지원';
       } else {
         el.subNetCell.classList.remove('good');
         el.subNet.innerHTML = won(s.net) + '<span class="u">원</span>';
-        el.subNetNote.textContent = '월 구독료 − 월 지원금';
+        el.subNetNote.textContent = s.cardSel === 'hiclass' ? '월 구독료 − 월 지원금 − 카드 할인' : '월 구독료 − 월 지원금';
         el.sub36NetTCell.classList.remove('good');
         el.sub36NetTNote.textContent = '월 실 부담 × 36';
       }
@@ -1019,6 +1075,20 @@
       el.sub36NetTCell.classList.remove('good');
       el.sub36NetTNote.textContent = '월 실 부담 × 36';
     }
+  }
+
+  function renderCardDisc() {
+    var btns = el.cardDisc.querySelectorAll('.chip');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-c') === subCard));
+    }
+  }
+
+  function setCard(id) {
+    subCard = normCard(id);
+    lsSet(K.subCard, subCard);
+    renderCardDisc();
+    updateSub();
   }
 
   function renderUnits() {
@@ -1205,22 +1275,26 @@
     if (months > 0) L.push('▶ ' + months + '개월 무이자 시 월 ' + won(c.monthly) + '원');
 
     var s = subCalc();
-    if (s.units > 0 || s.fee > 0) {
+    if (s.cardOn || s.units > 0 || s.fee > 0) {
       var conv = s.fee > 0 && s.fee === Math.round(c.final / 36);
       L.push('');
       L.push('[구독 · 프리드라이프 결합]');
       L.push('월 구독료 ' + won(s.fee) + '원' + (conv ? ' (36개월 환산)' : ''));
       L.push('프리드라이프 ' + s.units + '구좌');
       L.push('월 지원금 ' + won(s.support) + '원');
+      if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
+      else if (s.cardSel === 'members') L.push('롯데 멤버스카드 (실적혜택 없음) · 월 할인 0원');
       L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
       L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
-      if (s.full) L.push('월 실 부담 구독료 없음 · 구독료 전액 지원 (0원)');
+      if (s.full) L.push('월 실 부담 구독료 없음 · ' + (s.fullByCard ? '구독료 전액 할인 (0원)' : '구독료 전액 지원 (0원)'));
       else L.push('월 실 부담 구독료 ' + won(s.net) + '원');
       L.push('');
       L.push('36개월 기준');
       L.push('36개월 총 구독료 ' + won(s.total36) + '원');
       L.push('36개월 총 지원금 ' + won(s.support36) + '원');
-      if (s.full) L.push('36개월 실 부담 총액 0원 (구독료 전액 지원)');
+      if (s.cardSel === 'hiclass') L.push('36개월 카드 할인 ' + won(s.card36) + '원');
+      else if (s.cardSel === 'members') L.push('36개월 카드 할인 0원');
+      if (s.full) L.push('36개월 실 부담 총액 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
       else L.push('36개월 실 부담 총액 ' + won(s.net36) + '원');
     }
 
@@ -1336,14 +1410,17 @@
     lsSet(K.months, '0');
 
     preedUnits = 0;
+    subCard = 'none';
     el.subMonthly.value = '';
     lsSet(K.subMonthly, '0');
     lsSet(K.preedUnits, '0');
+    lsSet(K.subCard, 'none');
 
     hideFallback();
     hideSnack();
     renderItems();
     renderChips();
+    renderCardDisc();
     renderUnits();
     updateTotals();
     el.sr.textContent = '새 견적으로 초기화했습니다';
@@ -1442,6 +1519,12 @@
       setUnits(num(btn.getAttribute('data-u')));
     });
 
+    el.cardDisc.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-c]');
+      if (!btn) return;
+      setCard(btn.getAttribute('data-c'));
+    });
+
     el.copyBtn.addEventListener('click', copySummary);
     el.fallbackClose.addEventListener('click', hideFallback);
     el.resetBtn.addEventListener('click', onReset);
@@ -1477,6 +1560,10 @@
     el.gift = $('gift');
     el.chips = $('chips');
     el.subMonthly = $('subMonthly');
+    el.cardDisc = $('cardDisc');
+    el.subCardCell = $('subCardCell');
+    el.subCardDisc = $('subCardDisc');
+    el.subCardMemberCell = $('subCardMemberCell');
     el.unitsMinus = $('unitsMinus');
     el.unitsPlus = $('unitsPlus');
     el.unitsVal = $('unitsVal');
@@ -1495,6 +1582,9 @@
     el.sub36Total = $('sub36Total');
     el.sub36TotalNote = $('sub36TotalNote');
     el.sub36Support = $('sub36Support');
+    el.sub36CardCell = $('sub36CardCell');
+    el.sub36Card = $('sub36Card');
+    el.sub36MemberCell = $('sub36MemberCell');
     el.sub36NetTCell = $('sub36NetTCell');
     el.sub36NetT = $('sub36NetT');
     el.sub36NetTNote = $('sub36NetTNote');
@@ -1507,6 +1597,7 @@
     loadAll();
     renderItems();
     renderChips();
+    renderCardDisc();
     renderUnits();
     updateTotals();
   }
