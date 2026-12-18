@@ -501,8 +501,6 @@
   .quick .chip { padding: 0 6px; font-size: 13px; }
   .card-chips { grid-template-columns: minmax(0, 1fr); }
   .card-chips .chip { padding: 4px 10px; font-size: 13.5px; line-height: 1.25; }
-  .member-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .member-tiers .chip { padding: 0 8px; }
 
   .subres {
     display: grid;
@@ -775,19 +773,6 @@
             <button class="chip" type="button" data-c="hiclass" aria-pressed="false">롯데 HI클래스카드</button>
           </div>
         </div>
-        <div class="field" id="membersTierField" hidden>
-          <span class="lb" id="membersTierLb">롯데 멤버스카드 5% 캐시백 구간</span>
-          <div class="chips member-tiers" id="membersTier" role="group" aria-labelledby="membersTierLb">
-            <button class="chip" type="button" data-t="0" aria-pressed="true">미적용(0)</button>
-            <button class="chip" type="button" data-t="300" aria-pressed="false">300만원</button>
-            <button class="chip" type="button" data-t="500" aria-pressed="false">500만원</button>
-            <button class="chip" type="button" data-t="700" aria-pressed="false">700만원</button>
-            <button class="chip" type="button" data-t="1000" aria-pressed="false">1,000만원</button>
-            <button class="chip" type="button" data-t="1200" aria-pressed="false">1,200만원</button>
-            <button class="chip" type="button" data-t="1500" aria-pressed="false">1,500만원</button>
-            <button class="chip" type="button" data-t="2000" aria-pressed="false">2,000만원</button>
-          </div>
-        </div>
       </div>
 
       <div class="sub-out">
@@ -800,7 +785,7 @@
           <div class="sres" id="subCardMemberCell" hidden>
             <span class="k">롯데 멤버스카드 5% 캐시백</span>
             <span class="v"><span id="subMembersCashback">0</span><span class="u">원</span></span>
-            <span class="s" id="subMembersCashbackNote">롯데 멤버스카드 (실적혜택 없음)</span>
+            <span class="s" id="subMembersCashbackNote">300만원 미만 · 캐시백 없음</span>
           </div>
           <div class="sres" id="subCardCell" hidden>
             <span class="k">월 롯데 HI클래스카드 할인</span>
@@ -838,7 +823,7 @@
             <div class="sres" id="sub36MemberCell" hidden>
               <span class="k">36개월 카드 혜택(캐시백)</span>
               <span class="v"><span id="sub36MemberCashback">0</span><span class="u">원</span></span>
-              <span class="s" id="sub36MemberNote">롯데 멤버스카드 (실적혜택 없음)</span>
+              <span class="s" id="sub36MemberNote">300만원 미만 · 캐시백 없음</span>
             </div>
             <div class="sres" id="sub36CardCell" hidden>
               <span class="k">36개월 카드 할인</span>
@@ -884,8 +869,7 @@
     months: 'aq_months',
     subMonthly: 'aq_sub_monthly',
     preedUnits: 'aq_preed_units',
-    subCard: 'aq_sub_card',
-    membersTier: 'aq_sub_members_tier'
+    subCard: 'aq_sub_card'
   };
 
   var DEFAULTS = [
@@ -980,8 +964,7 @@
   var months = 0;
   var preedUnits = 0;
   var subCard = 'none';
-  var membersTier = 0;
-  var MEMBERS_TIERS = [0, 300, 500, 700, 1000, 1200, 1500, 2000];
+  var MEMBERS_TIERS = [2000, 1500, 1200, 1000, 700, 500, 300];
   var CARD_DISC = 18000;
   var CARD_CASHBACK_RATE = 0.05;
   var uidSeq = 1;
@@ -1065,16 +1048,26 @@
     preedUnits = pu == null ? 0 : Math.max(0, Math.min(12, num(pu)));
 
     subCard = normCard(lsGet(K.subCard));
-    membersTier = normMembersTier(lsGet(K.membersTier));
   }
 
-  /* '0' | '300' | ... | '2000' (만원 단위). 그 밖의 값은 0 */
-  function normMembersTier(v) {
-    var n = num(v);
-    return MEMBERS_TIERS.indexOf(n) >= 0 ? n : 0;
+  /* 롯데 멤버스카드 5% 캐시백 기준 금액
+     월 구독료 > 0 이면 월 구독료 × 36, 아니면 출고가 합계 − 즉시할인 (0 이상) */
+  function membersBaseAmount() {
+    var fee = num(el.subMonthly.value);
+    if (fee > 0) return fee * 36;
+    var c = calc();
+    return Math.max(0, c.listT - num(el.pkg.value));
   }
 
-  /* 구간 금액(만원) × 0.05 */
+  /* 기준 금액이 속한 가장 큰 구간(만원). 300만원 미만이면 0 */
+  function autoMembersTier(base) {
+    for (var i = 0; i < MEMBERS_TIERS.length; i++) {
+      if (base >= MEMBERS_TIERS[i] * 10000) return MEMBERS_TIERS[i];
+    }
+    return 0;
+  }
+
+  /* 구간별 정액 캐시백: 구간 금액(만원) × 0.05 (비율 아님 · 320만원 → 300만원 구간 150,000원) */
   function membersCashback(tier) {
     return Math.round(tier * 10000 * CARD_CASHBACK_RATE);
   }
@@ -1133,7 +1126,8 @@
     var pay = preedUnits * 40000;
     var refund = preedUnits * 3600000;
     var card = subCard === 'hiclass' ? CARD_DISC : 0;
-    var tier = subCard === 'members' ? membersTier : 0;
+    var base = subCard === 'members' ? membersBaseAmount() : 0;
+    var tier = subCard === 'members' ? autoMembersTier(base) : 0;
     var cashback = membersCashback(tier);
     var net = Math.max(0, fee - support - card);
     var total36 = fee * 36;
@@ -1145,7 +1139,7 @@
     return {
       units: preedUnits, fee: fee, support: support, pay: pay, refund: refund,
       cardSel: subCard, cardOn: subCard !== 'none', card: card, card36: card36,
-      membersTier: tier, cashback: cashback,
+      membersTier: tier, membersBase: base, cashback: cashback,
       net: net, full: full, fullByCard: fullByCard,
       total36: total36, support36: support36, net36: net36
     };
@@ -1160,11 +1154,10 @@
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
     el.subCardMemberCell.hidden = s.cardSel !== 'members';
-    el.membersTierField.hidden = s.cardSel !== 'members';
     el.subMembersCashback.textContent = won(s.cashback);
     el.subMembersCashbackNote.textContent = s.membersTier > 0
-      ? tierName(s.membersTier) + ' 구간 · 5%'
-      : '롯데 멤버스카드 (실적혜택 없음)';
+      ? tierName(s.membersTier) + ' 구간 자동 적용 · 5%'
+      : '300만원 미만 · 캐시백 없음';
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
     el.sub36Support.textContent = won(s.support36);
@@ -1173,8 +1166,8 @@
     el.sub36MemberCell.hidden = s.cardSel !== 'members';
     el.sub36MemberCashback.textContent = won(s.cashback);
     el.sub36MemberNote.textContent = s.membersTier > 0
-      ? tierName(s.membersTier) + ' 구간 · 5%'
-      : '롯데 멤버스카드 (실적혜택 없음)';
+      ? tierName(s.membersTier) + ' 구간 자동 적용 · 5%'
+      : '300만원 미만 · 캐시백 없음';
     el.sub36Total.textContent = won(s.total36);
     el.sub36TotalNote.textContent = '월 ' + won(s.fee) + '원 × 36';
     el.sub36NetT.textContent = won(s.net36);
@@ -1206,7 +1199,7 @@
         el.subNet.innerHTML = won(s.net) + '<span class="u">원</span>';
         el.subNetNote.textContent = s.cardSel === 'hiclass' ? '월 구독료 − 월 지원금 − 카드 할인' : '월 구독료 − 월 지원금';
         el.sub36NetTCell.classList.remove('good');
-        el.sub36NetTNote.textContent = hasMembersCb ? '월 실 부담 × 36 − 5% 캐시백' : '월 실 부담 × 36';
+        el.sub36NetTNote.textContent = hasMembersCb ? '월 실 부담 × 36 − 캐시백' : '월 실 부담 × 36';
       }
     } else {
       el.subNetCell.classList.remove('good');
@@ -1226,20 +1219,6 @@
     subCard = normCard(id);
     lsSet(K.subCard, subCard);
     renderCardDisc();
-    updateSub();
-  }
-
-  function renderMembersTier() {
-    var btns = el.membersTier.querySelectorAll('.chip');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-pressed', String(num(btns[i].getAttribute('data-t')) === membersTier));
-    }
-  }
-
-  function setMembersTier(v) {
-    membersTier = normMembersTier(v);
-    lsSet(K.membersTier, String(membersTier));
-    renderMembersTier();
     updateSub();
   }
 
@@ -1436,8 +1415,8 @@
       L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
       else if (s.cardSel === 'members') {
-        if (s.cashback > 0) L.push('롯데 멤버스카드 5% 캐시백 (' + tierName(s.membersTier) + ' 구간) ' + won(s.cashback) + '원');
-        else L.push('롯데 멤버스카드 (실적혜택 없음) · 월 할인 0원');
+        if (s.cashback > 0) L.push('롯데 멤버스카드 5% 캐시백 (' + tierName(s.membersTier) + ' 구간 자동 적용) ' + won(s.cashback) + '원');
+        else L.push('롯데 멤버스카드 (300만원 미만 · 캐시백 없음) · 월 할인 0원');
       }
       L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
       L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
@@ -1571,19 +1550,16 @@
 
     preedUnits = 0;
     subCard = 'none';
-    membersTier = 0;
     el.subMonthly.value = '';
     lsSet(K.subMonthly, '0');
     lsSet(K.preedUnits, '0');
     lsSet(K.subCard, 'none');
-    lsSet(K.membersTier, '0');
 
     hideFallback();
     hideSnack();
     renderItems();
     renderChips();
     renderCardDisc();
-    renderMembersTier();
     renderUnits();
     updateTotals();
     el.sr.textContent = '새 견적으로 초기화했습니다';
@@ -1688,12 +1664,6 @@
       setCard(btn.getAttribute('data-c'));
     });
 
-    el.membersTier.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-t]');
-      if (!btn) return;
-      setMembersTier(num(btn.getAttribute('data-t')));
-    });
-
     el.copyBtn.addEventListener('click', copySummary);
     el.fallbackClose.addEventListener('click', hideFallback);
     el.resetBtn.addEventListener('click', onReset);
@@ -1735,8 +1705,6 @@
     el.subCardMemberCell = $('subCardMemberCell');
     el.subMembersCashback = $('subMembersCashback');
     el.subMembersCashbackNote = $('subMembersCashbackNote');
-    el.membersTierField = $('membersTierField');
-    el.membersTier = $('membersTier');
     el.unitsMinus = $('unitsMinus');
     el.unitsPlus = $('unitsPlus');
     el.unitsVal = $('unitsVal');
@@ -1774,7 +1742,6 @@
     renderItems();
     renderChips();
     renderCardDisc();
-    renderMembersTier();
     renderUnits();
     updateTotals();
   }
