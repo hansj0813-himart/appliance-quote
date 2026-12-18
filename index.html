@@ -747,9 +747,9 @@
       <div class="sub-out">
         <div class="subres">
           <div class="sres">
-            <span class="k">구독료 지원금 (36개월)</span>
+            <span class="k">월 구독료 지원금</span>
             <span class="v"><span id="subSupport">0</span><span class="u">원</span></span>
-            <span class="s">구좌당 720,000원 · 최대 8,640,000원</span>
+            <span class="s">구좌당 20,000원 · 최대 240,000원</span>
           </div>
           <div class="sres" id="subCardMemberCell" hidden>
             <span class="k">롯데 멤버스카드 5% 캐시백</span>
@@ -1116,7 +1116,7 @@
 
   function updateSub() {
     var s = subCalc();
-    el.subSupport.textContent = won(s.support36);
+    el.subSupport.textContent = won(s.support);
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
     el.subCardMemberCell.hidden = s.cardSel !== 'members';
@@ -1375,7 +1375,7 @@
       L.push('[구독 · 프리드라이프 결합]');
       L.push('월 구독료 ' + won(s.fee) + '원');
       L.push('프리드라이프 ' + s.units + '구좌');
-      L.push('구독료 지원금 (36개월) ' + won(s.support36) + '원');
+      L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
       else if (s.cardSel === 'members') {
         if (s.cashback > 0) L.push('롯데 멤버스카드 5% 캐시백 (' + tierName(s.membersTier) + ' 구간 자동 적용) ' + won(s.cashback) + '원');
