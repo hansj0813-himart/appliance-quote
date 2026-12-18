@@ -518,30 +518,6 @@
   .sres.good .v { color: var(--good); }
   .subres .sres:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-  .apply36 {
-    appearance: none;
-    border: 0;
-    width: 100%;
-    min-height: 44px;
-    margin-top: 2px;
-    padding: 0 12px;
-    border-radius: var(--r-in);
-    background: var(--fill);
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    transition: transform 120ms ease-out, background 160ms ease-out;
-    cursor: pointer;
-  }
-  .apply36:active { transform: scale(.97); }
-  .apply36 .val { font-size: 13px; font-weight: 700; color: var(--brand-text); white-space: nowrap; }
-  .apply36.applied { background: var(--brand); color: #FFFFFF; }
-  .apply36.applied .val { color: #FFFFFF; }
-
   .sub36 {
     padding: 12px;
     border-radius: var(--r-in);
@@ -741,7 +717,6 @@
         <div class="field">
           <label class="lb" for="subMonthly">월 가전 구독료</label>
           <span class="money"><input id="subMonthly" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
-          <button class="apply36" id="apply36Btn" type="button"><span>실체감가 ÷ 36개월 적용</span><span class="val" id="apply36Val">0원</span></button>
         </div>
         <div class="field">
           <span class="lb" id="unitsLb">프리드라이프 구좌 수</span>
@@ -1141,9 +1116,6 @@
 
   function updateSub() {
     var s = subCalc();
-    var c = calc();
-    var conv = Math.round(c.final / 36);
-    var isConv = s.fee > 0 && s.fee === conv;
     el.subSupport.textContent = won(s.support);
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
@@ -1168,9 +1140,7 @@
     el.sub36NetTK.textContent = (s.cardSel === 'members' && s.cashback > 0)
       ? '36개월 실 부담 총액(캐시백 반영)'
       : '36개월 실 부담 총액';
-    el.apply36Val.textContent = won(conv) + '원';
-    el.apply36Btn.classList.toggle('applied', isConv);
-    el.sub36Mode.textContent = s.fee > 0 ? (isConv ? '36개월 환산 적용' : '직접 입력') : '월 구독료 미입력';
+    el.sub36Mode.textContent = s.fee > 0 ? '직접 입력' : '월 구독료 미입력';
 
     var hasFee = s.fee > 0;
     var hasMembersCb = s.cardSel === 'members' && s.cashback > 0;
@@ -1401,10 +1371,9 @@
 
     var s = subCalc();
     if (s.cardOn || s.units > 0 || s.fee > 0) {
-      var conv = s.fee > 0 && s.fee === Math.round(c.final / 36);
       L.push('');
       L.push('[구독 · 프리드라이프 결합]');
-      L.push('월 구독료 ' + won(s.fee) + '원' + (conv ? ' (36개월 환산)' : ''));
+      L.push('월 구독료 ' + won(s.fee) + '원');
       L.push('프리드라이프 ' + s.units + '구좌');
       L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
@@ -1636,14 +1605,6 @@
       updateSub();
     });
 
-    el.apply36Btn.addEventListener('click', function () {
-      var c = calc();
-      var m = Math.round(c.final / 36);
-      el.subMonthly.value = m > 0 ? won(m) : '';
-      lsSet(K.subMonthly, String(m));
-      updateTotals();
-    });
-
     el.unitsMinus.addEventListener('click', function () { setUnits(preedUnits - 1); });
     el.unitsPlus.addEventListener('click', function () { setUnits(preedUnits + 1); });
     el.unitsQuick.addEventListener('click', function (e) {
@@ -1709,8 +1670,6 @@
     el.subNetCell = $('subNetCell');
     el.subNet = $('subNet');
     el.subNetNote = $('subNetNote');
-    el.apply36Btn = $('apply36Btn');
-    el.apply36Val = $('apply36Val');
     el.sub36Mode = $('sub36Mode');
     el.sub36Grid = $('sub36Grid');
     el.sub36TotalCell = $('sub36TotalCell');
