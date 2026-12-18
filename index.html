@@ -460,7 +460,7 @@
   .chip:active { transform: scale(.97); }
   .chip[aria-pressed="true"] { background: var(--brand); color: #FFFFFF; }
 
-  /* ── 구독 · 프리드라이프 결합 ─────────────── */
+  /* ── 구독 · 웅진프리드라이프 결합 ─────────────── */
   .sub-grid { display: grid; gap: 12px; margin-top: 12px; min-width: 0; }
   .sub-form { display: grid; gap: 12px; min-width: 0; }
   .sub-out { display: grid; gap: 12px; min-width: 0; }
@@ -709,7 +709,7 @@
 
   <section class="card sub-card" aria-labelledby="subTitle">
     <div class="card-head">
-      <h2 id="subTitle">구독 · 프리드라이프 결합</h2>
+      <h2 id="subTitle">구독 · 웅진프리드라이프 결합</h2>
     </div>
 
     <div class="sub-grid">
@@ -719,7 +719,7 @@
           <span class="money"><input id="subMonthly" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
         </div>
         <div class="field">
-          <span class="lb" id="unitsLb">프리드라이프 구좌 수</span>
+          <span class="lb" id="unitsLb">웅진프리드라이프 구좌 수</span>
           <div class="step" role="group" aria-labelledby="unitsLb">
             <button class="step-btn" id="unitsMinus" type="button" aria-label="구좌 수 줄이기">-</button>
             <span class="step-val" id="unitsVal" aria-live="polite">0구좌</span>
@@ -1088,7 +1088,7 @@
     updateSub();
   }
 
-  /* ── 구독 · 프리드라이프 결합 ─────────────── */
+  /* ── 구독 · 웅진프리드라이프 결합 ─────────────── */
   function subCalc() {
     var fee = num(el.subMonthly.value);
     var support = preedUnits * 20000;
@@ -1373,9 +1373,9 @@
     var s = subCalc();
     if (s.cardOn || s.units > 0 || s.fee > 0) {
       L.push('');
-      L.push('[구독 · 프리드라이프 결합]');
+      L.push('[구독 · 웅진프리드라이프 결합]');
       L.push('월 구독료 ' + won(s.fee) + '원');
-      L.push('프리드라이프 ' + s.units + '구좌');
+      L.push('웅진프리드라이프 ' + s.units + '구좌');
       L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
       else if (s.cardSel === 'members') {
