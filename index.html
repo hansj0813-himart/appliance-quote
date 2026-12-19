@@ -360,6 +360,7 @@
     background: var(--fill);
     color: var(--text);
     font-size: 15px;
+    text-transform: uppercase;
   }
   .model-input::placeholder { color: var(--faint); font-weight: 500; }
   .model-input:focus { outline: none; box-shadow: 0 0 0 2px var(--key); }
@@ -604,7 +605,7 @@
           <span class="lb" id="modelsLb">구독 모델명 (선택)</span>
           <div class="model-list" id="modelList" role="group" aria-labelledby="modelsLb">
             <div class="model-row">
-              <input class="model-input" type="text" placeholder="예: LG 오브제 냉장고" autocomplete="off" aria-label="구독 모델명 1">
+              <input class="model-input" type="text" placeholder="예: LG 오브제 냉장고" autocomplete="off" autocapitalize="characters" aria-label="구독 모델명 1">
               <button class="model-del" type="button" aria-label="모델명 삭제" hidden>×</button>
             </div>
           </div>
@@ -874,6 +875,20 @@
   }
 
   /* ── 구독 모델명 ─────────────────────────── */
+  /* 영문 소문자를 대문자로 고정하되, 한글 IME 조합 중에는 건드리지 않는다.
+     커서 위치(selectionStart/End)는 변환 전후 같은 인덱스로 유지된다. */
+  function upperModelInput(inp) {
+    if (!inp) return false;
+    var v = inp.value;
+    if (!/[a-z]/.test(v)) return false;
+    var s = inp.selectionStart;
+    var t = inp.selectionEnd;
+    inp.value = v.toUpperCase();
+    if (typeof s === 'number' && typeof t === 'number') {
+      try { inp.setSelectionRange(s, t); } catch (err) {}
+    }
+    return true;
+  }
   function loadModels() {
     var raw = lsGet(K.subModels);
     var arr = null;
@@ -881,14 +896,14 @@
       try { arr = JSON.parse(raw); } catch (e) { arr = null; }
     }
     if (!Array.isArray(arr)) arr = [''];
-    arr = arr.slice(0, MAX_MODELS).map(function (v) { return String(v == null ? '' : v); });
+    arr = arr.slice(0, MAX_MODELS).map(function (v) { return String(v == null ? '' : v).toUpperCase(); });
     if (!arr.length) arr = [''];
     subModels = arr;
   }
   function readModelInputs() {
     var inputs = el.modelList.querySelectorAll('.model-input');
     var arr = [];
-    for (var i = 0; i < inputs.length; i++) arr.push(inputs[i].value);
+    for (var i = 0; i < inputs.length; i++) arr.push(inputs[i].value.toUpperCase());
     if (!arr.length) arr = [''];
     return arr.slice(0, MAX_MODELS);
   }
@@ -908,7 +923,8 @@
       inp.type = 'text';
       inp.placeholder = '예: LG 오브제 냉장고';
       inp.autocomplete = 'off';
-      inp.value = subModels[i];
+      inp.setAttribute('autocapitalize', 'characters');
+      inp.value = String(subModels[i] == null ? '' : subModels[i]).toUpperCase();
       inp.setAttribute('aria-label', '구독 모델명 ' + (i + 1));
       var del = document.createElement('button');
       del.className = 'model-del';
@@ -942,7 +958,7 @@
   function summaryModels() {
     var out = [];
     for (var i = 0; i < subModels.length; i++) {
-      var name = String(subModels[i] == null ? '' : subModels[i]).trim();
+      var name = String(subModels[i] == null ? '' : subModels[i]).trim().toUpperCase();
       if (name) out.push(name);
     }
     return out;
@@ -1465,7 +1481,27 @@
 
     el.addModelBtn.addEventListener('click', addModel);
     el.modelList.addEventListener('input', function (e) {
-      if (!e.target.closest('.model-input')) return;
+      var inp = e.target.closest('.model-input');
+      if (!inp) return;
+      if (!e.isComposing) upperModelInput(inp);
+      saveModels();
+    });
+    el.modelList.addEventListener('compositionend', function (e) {
+      var inp = e.target.closest('.model-input');
+      if (!inp) return;
+      upperModelInput(inp);
+      saveModels();
+    });
+    el.modelList.addEventListener('focusout', function (e) {
+      var inp = e.target.closest('.model-input');
+      if (!inp) return;
+      upperModelInput(inp);
+      saveModels();
+    });
+    el.modelList.addEventListener('change', function (e) {
+      var inp = e.target.closest('.model-input');
+      if (!inp) return;
+      upperModelInput(inp);
       saveModels();
     });
     el.modelList.addEventListener('click', function (e) {
