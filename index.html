@@ -536,6 +536,37 @@
   }
   .sub36-grid.solo { grid-template-columns: minmax(0, 1fr); }
 
+  .subsum {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: var(--r-in);
+    background: var(--fill);
+    min-width: 0;
+  }
+  .subsum-title { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .subsum-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+    margin-top: 10px;
+    min-width: 0;
+  }
+  .subsum-total {
+    grid-column: 1 / -1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--brand-tint);
+    min-width: 0;
+  }
+  .subsum-total .k { color: var(--brand-text); }
+  .subsum-total .v {
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--brand-text);
+    letter-spacing: -.01em;
+  }
+  .subsum-total .v .u { color: var(--brand-text); }
+
   .calc-line {
     margin: 16px 0 0;
     font-size: 13px;
@@ -810,6 +841,29 @@
               <span class="s" id="sub36NetTNote">월 실 부담 × 36</span>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsum" id="sumCard">
+      <div class="subsum-head">
+        <h3 class="subsum-title">일반구매 + 구독 총 최종 체감가</h3>
+      </div>
+      <div class="subsum-grid">
+        <div class="sres">
+          <span class="k">일반구매 실체감가</span>
+          <span class="v"><span id="sumGeneral">0</span><span class="u">원</span></span>
+          <span class="s">위 계산기의 최종 실체감가</span>
+        </div>
+        <div class="sres">
+          <span class="k">구독 최종 체감가 (36개월)</span>
+          <span class="v"><span id="sumSub">0</span><span class="u">원</span></span>
+          <span class="s" id="sumSubNote">월 구독료 또는 결합 조건을 입력하면 합산돼요</span>
+        </div>
+        <div class="sres subsum-total">
+          <span class="k">총 최종 체감가 (합산)</span>
+          <span class="v"><span id="sumTotal">0</span><span class="u">원</span></span>
+          <span class="s">일반구매 실체감가 + 구독 36개월 실 부담 총액 (만기 환급금 제외)</span>
         </div>
       </div>
     </div>
@@ -1116,6 +1170,7 @@
 
   function updateSub() {
     var s = subCalc();
+    var c = calc();
     el.subSupport.textContent = won(s.support);
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
@@ -1142,6 +1197,14 @@
       ? '36개월 실 부담 총액(캐시백 반영)'
       : '36개월 실 부담 총액';
     el.sub36Mode.textContent = s.fee > 0 ? '직접 입력' : '월 구독료 미입력';
+
+    var hasSubInput = s.fee > 0 || s.units > 0 || s.cardSel !== 'none';
+    el.sumGeneral.textContent = won(c.final);
+    el.sumSub.textContent = won(s.net36);
+    el.sumSubNote.textContent = hasSubInput
+      ? '36개월 실 부담 총액 (음수면 일반구매에서 차감)'
+      : '월 구독료 또는 결합 조건을 입력하면 합산돼요';
+    el.sumTotal.textContent = won(c.final + s.net36);
 
     var hasFee = s.fee > 0;
     var hasMembersCb = s.cardSel === 'members' && s.cashback > 0;
@@ -1399,6 +1462,11 @@
         ? '36개월 실 부담 총액(캐시백 반영)' : '36개월 실 부담 총액';
       if (s.full) L.push(netLabel + ' 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
       else L.push(netLabel + ' ' + won(s.net36) + '원');
+      L.push('');
+      L.push('[총 최종 체감가]');
+      L.push('일반구매 실체감가 ' + won(c.final) + '원');
+      L.push('구독 36개월 실 부담 총액 ' + won(s.net36) + '원');
+      L.push('총 최종 체감가 (합산) ' + won(c.final + s.net36) + '원');
       if (s.units >= 1) {
         L.push('');
         L.push('※ 안내: 웅진프리드라이프 결합 혜택은 고객센터(1599-3714)에서 걸려오는 녹취 계약(해피콜)까지 완료되어야 최종 적용됩니다. 스팸 전화로 오해하지 마시고 전화 꼭 받아 주세요!');
@@ -1691,6 +1759,10 @@
     el.sub36NetTK = $('sub36NetTK');
     el.sub36NetT = $('sub36NetT');
     el.sub36NetTNote = $('sub36NetTNote');
+    el.sumGeneral = $('sumGeneral');
+    el.sumSub = $('sumSub');
+    el.sumSubNote = $('sumSubNote');
+    el.sumTotal = $('sumTotal');
     el.snack = $('snack');
     el.snackText = $('snackText');
     el.undoBtn = $('undoBtn');
