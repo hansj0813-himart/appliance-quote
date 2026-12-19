@@ -423,6 +423,11 @@
   .quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
   .quick .chip { min-width: 0; padding: 0 2px; font-size: 14px; white-space: nowrap; }
   .quick .chip[data-u="0"] { grid-column: 1 / -1; padding: 0 12px; }
+  @media (max-width: 360px) {
+    .quick { gap: 6px; }
+    .quick .chip { padding: 0 1px; font-size: 13px; letter-spacing: -.02em; }
+    .quick .chip[data-u="0"] { padding: 0 12px; letter-spacing: 0; }
+  }
   .card-chips { grid-template-columns: minmax(0, 1fr); }
   .card-chips .chip { padding: 4px 10px; font-size: 13.5px; line-height: 1.25; }
 
@@ -484,7 +489,7 @@
     .sub-card { grid-column: 1 / -1; }
     .sub-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }  }
 
-  /* ── 구좌당 지원금 선택 칩 ───────────────── */
+  /* ── 지원금 선택 칩 ───────────────── */
   .support-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .sup-chip {
     display: flex;
@@ -620,26 +625,26 @@
           <span class="hint" id="subCashHint">익월말 별도 입금 · 최종 실 부담 총액에서만 차감 (월 구독료·멤버스 5% 구간 미반영)</span>
         </div>
         <div class="field">
-          <span class="lb" id="unitsLb">웅진프리드라이프 (구독플러스) 구좌 수</span>
+          <span class="lb" id="unitsLb">웅진프리드라이프 (구독플러스) 월 납입금</span>
           <div class="step" role="group" aria-labelledby="unitsLb">
-            <button class="step-btn" id="unitsMinus" type="button" aria-label="구좌 수 줄이기">-</button>
-            <span class="step-val" id="unitsVal" aria-live="polite">0구좌</span>
-            <button class="step-btn" id="unitsPlus" type="button" aria-label="구좌 수 늘리기">+</button>
+            <button class="step-btn" id="unitsMinus" type="button" aria-label="월 납입금 줄이기">-</button>
+            <span class="step-val" id="unitsVal" aria-live="polite">미적용</span>
+            <button class="step-btn" id="unitsPlus" type="button" aria-label="월 납입금 늘리기">+</button>
           </div>
-          <div class="quick" id="unitsQuick" role="group" aria-label="구좌 수 빠른 선택">
+          <div class="quick" id="unitsQuick" role="group" aria-label="월 납입금 빠른 선택">
             <button class="chip" type="button" data-u="0" aria-pressed="true">미적용(0)</button>
-            <button class="chip" type="button" data-u="1" aria-pressed="false" aria-label="1구좌">1</button>
-            <button class="chip" type="button" data-u="2" aria-pressed="false" aria-label="2구좌">2</button>
-            <button class="chip" type="button" data-u="3" aria-pressed="false" aria-label="3구좌">3</button>
-            <button class="chip" type="button" data-u="4" aria-pressed="false" aria-label="4구좌">4</button>
-            <button class="chip" type="button" data-u="5" aria-pressed="false" aria-label="5구좌">5</button>
-            <button class="chip" type="button" data-u="6" aria-pressed="false" aria-label="6구좌">6</button>
-            <button class="chip" type="button" data-u="7" aria-pressed="false" aria-label="7구좌">7</button>
-            <button class="chip" type="button" data-u="8" aria-pressed="false" aria-label="8구좌">8</button>
-            <button class="chip" type="button" data-u="9" aria-pressed="false" aria-label="9구좌">9</button>
-            <button class="chip" type="button" data-u="10" aria-pressed="false" aria-label="10구좌">10</button>
-            <button class="chip" type="button" data-u="11" aria-pressed="false" aria-label="11구좌">11</button>
-            <button class="chip" type="button" data-u="12" aria-pressed="false" aria-label="12구좌">12</button>
+            <button class="chip" type="button" data-u="1" aria-pressed="false" aria-label="월 4만원">4만</button>
+            <button class="chip" type="button" data-u="2" aria-pressed="false" aria-label="월 8만원">8만</button>
+            <button class="chip" type="button" data-u="3" aria-pressed="false" aria-label="월 12만원">12만</button>
+            <button class="chip" type="button" data-u="4" aria-pressed="false" aria-label="월 16만원">16만</button>
+            <button class="chip" type="button" data-u="5" aria-pressed="false" aria-label="월 20만원">20만</button>
+            <button class="chip" type="button" data-u="6" aria-pressed="false" aria-label="월 24만원">24만</button>
+            <button class="chip" type="button" data-u="7" aria-pressed="false" aria-label="월 28만원">28만</button>
+            <button class="chip" type="button" data-u="8" aria-pressed="false" aria-label="월 32만원">32만</button>
+            <button class="chip" type="button" data-u="9" aria-pressed="false" aria-label="월 36만원">36만</button>
+            <button class="chip" type="button" data-u="10" aria-pressed="false" aria-label="월 40만원">40만</button>
+            <button class="chip" type="button" data-u="11" aria-pressed="false" aria-label="월 44만원">44만</button>
+            <button class="chip" type="button" data-u="12" aria-pressed="false" aria-label="월 48만원">48만</button>
           </div>
         </div>
         <div class="field">
@@ -650,7 +655,7 @@
           </div>
         </div>
         <div class="field">
-          <span class="lb" id="supportLb">구좌당 지원금 (36개월)</span>
+          <span class="lb" id="supportLb">지원금 (36개월)</span>
           <div class="support-chips" id="supportTier" role="group" aria-labelledby="supportLb">
             <button class="chip sup-chip" type="button" data-s="72" aria-pressed="true"><span class="sup-main">72만원</span><span class="sup-sub">월 2만원×36</span></button>
             <button class="chip sup-chip" type="button" data-s="90" aria-pressed="false"><span class="sup-main">90만원</span><span class="sup-sub">월 2.5만원×36</span></button>
@@ -673,7 +678,7 @@
           <div class="sres">
             <span class="k">월 구독료 지원금</span>
             <span class="v"><span id="subSupport">0</span><span class="u">원</span></span>
-            <span class="s" id="subSupportNote">구좌당 20,000원 · 최대 240,000원</span>
+            <span class="s" id="subSupportNote">기본 20,000원 · 최대 240,000원</span>
           </div>
           <div class="sres" id="subCardCell" hidden>
             <span class="k">월 롯데 HI클래스카드 할인</span>
@@ -698,7 +703,7 @@
           <div class="sres">
             <span class="k">만기 100% 환급금</span>
             <span class="v"><span id="subRefund">0</span><span class="u">원</span></span>
-            <span class="s">120개월 만기 · 구좌당 3,600,000원</span>
+            <span class="s">120개월 만기 · 납입금 100% 환급</span>
           </div>
         </div>
 
@@ -1025,7 +1030,7 @@
       : '월 구독료 × ' + m;
     el.heroSupportK.textContent = mLabel + ' 총 지원금';
     el.heroCardK.textContent = mLabel + ' 카드 혜택';
-    el.supportLb.textContent = '구좌당 지원금 (' + mLabel + ')';
+    el.supportLb.textContent = '지원금 (' + mLabel + ')';
     el.cardHint.textContent = '롯데 멤버스카드: ' + mLabel + ' 구독료 5% 캐시백 (현금입금) · 롯데 HI클래스카드: 월 30만원 실적 시 -18,000원/월';
     el.footNote.textContent = '입력하면 자동으로 저장됩니다 · ' + mLabel + ' 기준 · 만기 환급금 제외';
     el.sub36Title.textContent = mLabel + ' 기준';
@@ -1066,7 +1071,7 @@
       : (netBasis.length ? netBasis.join('·') + ' 반영 · 만기 환급금 제외' : '만기 환급금 제외');
     el.heroTotalFee.textContent = won(s.totalFee);
     el.heroSupport36.textContent = won(s.supportTotal);
-    el.heroSupport36Note.textContent = s.units > 0 ? '구좌당 ' + s.tierLabel + ' × ' + s.units + '구좌' : '미적용';
+    el.heroSupport36Note.textContent = s.units > 0 ? '월 ' + (s.units * 4) + '만원 (' + s.tierLabel + ' × ' + s.units + ')' : '미적용';
     el.heroCard.textContent = won(s.cardBenefitTotal);
     el.heroCardNote.textContent = s.cardSel === 'hiclass' ? '롯데 HI클래스카드'
       : s.cardSel === 'members' ? '롯데 멤버스 5% 캐시백 (현금입금)' : '미적용';
@@ -1082,7 +1087,7 @@
 
     /* 결과 셀 */
     el.subSupport.textContent = won(s.support);
-    el.subSupportNote.textContent = '구좌당 ' + won(s.tierMonth) + '원 · 최대 ' + won(s.tierMonth * 12) + '원';
+    el.subSupportNote.textContent = '기본 ' + won(s.tierMonth) + '원 · 최대 ' + won(s.tierMonth * 12) + '원';
 
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
@@ -1195,7 +1200,7 @@
   }
 
   function renderUnits() {
-    el.unitsVal.textContent = preedUnits + '구좌';
+    el.unitsVal.textContent = preedUnits > 0 ? (preedUnits * 4) + '만원' : '미적용';
     el.unitsMinus.disabled = preedUnits <= 0;
     el.unitsPlus.disabled = preedUnits >= 12;
     var btns = el.unitsQuick.querySelectorAll('.chip');
@@ -1232,7 +1237,7 @@
     } else {
       L.push('월 구독료 ' + won(s.fee) + '원');
     }
-    L.push('웅진프리드라이프 (구독플러스) ' + s.units + '구좌 · 구좌당 지원금 ' + s.tierLabel + ' (월 ' + won(s.tierMonth) + '원×' + m + ')');
+    L.push('웅진프리드라이프 (구독플러스) ' + (s.units > 0 ? '월 ' + (s.units * 4) + '만원' : '미적용') + ' · 지원금 ' + s.tierLabel + ' 기준 (월 ' + won(s.tierMonth) + '원×' + m + ')');
     L.push('월 구독료 지원금 ' + won(s.support) + '원');
 
     if (s.cardSel === 'hiclass') {
