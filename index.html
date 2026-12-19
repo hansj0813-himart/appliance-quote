@@ -758,10 +758,10 @@
       <div class="sres">
         <span class="k">일반구매 최종 실체감가</span>
         <span class="v"><span id="genFinal">0</span><span class="u">원</span></span>
-        <span class="s" id="genFinalNote">멤버스 5% 캐시백 차감 후</span>
+        <span class="s" id="genFinalNote">롯데 멤버스 5% 캐시백 (현금입금) 차감 후</span>
       </div>
       <div class="sres" id="genMemberCell">
-        <span class="k" id="genMembersCashbackLabel">롯데 멤버스 5% 캐시백</span>
+        <span class="k" id="genMembersCashbackLabel">롯데 멤버스 5% 캐시백 (현금입금)</span>
         <span class="v"><span id="genMembersCashback">0</span><span class="u">원</span></span>
         <span class="s" id="genMembersCashbackNote">300만원 미만 · 캐시백 없음</span>
       </div>
@@ -815,7 +815,7 @@
             <span class="s">구좌당 20,000원 · 최대 240,000원</span>
           </div>
           <div class="sres" id="subCardMemberCell" hidden>
-            <span class="k">롯데 멤버스카드 5% 캐시백</span>
+            <span class="k" id="subMembersCashbackLabel">롯데 멤버스 5% 캐시백 (현금입금)</span>
             <span class="v"><span id="subMembersCashback">0</span><span class="u">원</span></span>
             <span class="s" id="subMembersCashbackNote">300만원 미만 · 캐시백 없음</span>
           </div>
@@ -853,7 +853,7 @@
               <span class="s" id="sub36SupportNote">미적용</span>
             </div>
             <div class="sres" id="sub36MemberCell" hidden>
-              <span class="k">36개월 카드 혜택(캐시백)</span>
+              <span class="k" id="sub36MemberCashbackLabel">롯데 멤버스 5% 캐시백 (현금입금)</span>
               <span class="v"><span id="sub36MemberCashback">0</span><span class="u">원</span></span>
               <span class="s" id="sub36MemberNote">300만원 미만 · 캐시백 없음</span>
             </div>
@@ -893,9 +893,9 @@
           <span class="s" id="sumSubNote">월 구독료 또는 결합 조건을 입력하면 합산돼요</span>
         </div>
         <div class="sres sum-combined" id="sumCombinedCbCell" hidden>
-          <span class="k">통합 멤버스 5% 캐시백</span>
+          <span class="k" id="sumCombinedCbLabel">합산 추가 캐시백 (현금입금)</span>
           <span class="v"><span id="sumCombinedCb">0</span><span class="u">원</span></span>
-          <span class="s" id="sumCombinedNote">일반구매 + 구독 합산 결제액 기준 · 1회 차감</span>
+          <span class="s" id="sumCombinedNote">합산 결제액 기준 · 구독 36개월에 반영</span>
         </div>
         <div class="sres subsum-total">
           <span class="k">총 최종 체감가 (합산)</span>
@@ -1113,10 +1113,14 @@
     genCard = normGenCard(lsGet(K.genCard));
   }
 
-  /* 롯데 멤버스카드 5% 캐시백 기준 금액
-     - 일반구매 단독: 일반구매 결제액(정상가 합계 − 즉시할인, 0 이상)
-     - 구독 단독: 구독 결제액(월 구독료 × 36)
-     - 둘 다 멤버스카드: 일반구매 결제액 + 구독 결제액을 합산해 1회만 계산 */
+  /* 롯데 멤버스카드 5% 캐시백 기준 금액 (캐시백은 청구·즉시할인이 아닌 현금입금)
+     - 캐시백은 즉시할인·매장할인가에 절대 포함하지 않는다.
+     - 일반구매 결제액: 정상가 합계 − 즉시할인 (0 이상)
+     - 구독 결제액: 월 구독료 × 36
+     - 일반구매 캐시백은 구독 카드와 상관없이 일반구매 결제액만으로 계산해 항상 일반구매 실체감가에서 차감
+     - 구독도 멤버스카드일 때:
+       · 일반구매가 멤버스가 아니면: 구독 결제액 단독 기준 캐시백을 구독 36개월에서 차감
+       · 일반구매도 멤버스면: 합산 결제액 기준 총 캐시백 − 일반구매 캐시백 = 합산 추가 캐시백을 구독 36개월에서 차감 */
   function generalBaseAmount(c) {
     return Math.max(0, c.listT - num(el.pkg.value));
   }
@@ -1129,18 +1133,17 @@
     var genMem = genCard === 'members';
     var subMem = subCard === 'members';
     var both = genMem && subMem;
-    var genBase = 0, genTier = 0, genCb = 0;
+
+    var genBase = G, genTier = autoMembersTier(G);
+    var genCb = genMem ? membersCashback(genTier) : 0;
     var subBase = 0, subTier = 0, subCb = 0;
-    var combBase = 0, combTier = 0, combCb = 0;
+    var combBase = 0, combTier = 0, combCb = 0, extraCb = 0;
 
     if (both) {
       combBase = G + S;
       combTier = autoMembersTier(combBase);
       combCb = membersCashback(combTier);
-    } else if (genMem) {
-      genBase = G;
-      genTier = autoMembersTier(G);
-      genCb = membersCashback(genTier);
+      extraCb = Math.max(0, combCb - genCb);
     } else if (subMem) {
       subBase = S;
       subTier = autoMembersTier(S);
@@ -1150,7 +1153,7 @@
       G: G, S: S, genMem: genMem, subMem: subMem, both: both,
       genBase: genBase, genTier: genTier, genCb: genCb,
       subBase: subBase, subTier: subTier, subCb: subCb,
-      combBase: combBase, combTier: combTier, combCb: combCb
+      combBase: combBase, combTier: combTier, combCb: combCb, extraCb: extraCb
     };
   }
 
@@ -1172,8 +1175,16 @@
   /* 결과 셀 부연: 기준 금액과 적용 구간 설명 */
   function membersNoteText(base, tier, label) {
     return label + ' ' + won(base) + '원 · ' + (tier > 0
-      ? tierName(tier) + ' 구간 자동 적용 · 5%'
+      ? tierName(tier) + ' 구간 자동 적용 · 5% · 현금입금'
       : '300만원 미만 · 캐시백 없음');
+  }
+
+  /* 둘 다 멤버스카드일 때 합산 추가 캐시백 부연 */
+  function extraCombinedNoteText(mt) {
+    if (mt.combTier > 0) {
+      return '합산 ' + won(mt.combBase) + '원 · ' + tierName(mt.combTier) + ' 구간 총 캐시백 ' + won(mt.combCb) + '원 (현금입금) − 일반 ' + won(mt.genCb) + '원';
+    }
+    return '합산 ' + won(mt.combBase) + '원 · 300만원 미만 · 총 캐시백 없음';
   }
 
   /* 'none' | 'members' | 'hiclass'. 이전 boolean('true'/'false') 값도 호환 */
@@ -1235,17 +1246,12 @@
     el.genRes.hidden = !mt.genMem;
     if (!mt.genMem) return;
     el.genFinal.textContent = won(genFinal);
-    if (mt.both) {
-      el.genFinalNote.textContent = '통합 캐시백은 총 최종 체감가에서 1회 차감';
-      el.genMembersCashbackLabel.textContent = '통합 멤버스 5% 캐시백';
-      el.genMembersCashback.textContent = won(mt.combCb);
-      el.genMembersCashbackNote.textContent = membersNoteText(mt.combBase, mt.combTier, '일반구매 + 구독 합산 결제액') + ' · 총 최종 체감가에서 1회 차감';
-    } else {
-      el.genFinalNote.textContent = '일반구매 결제액 기준 멤버스 5% 캐시백 차감 후';
-      el.genMembersCashbackLabel.textContent = '롯데 멤버스 5% 캐시백';
-      el.genMembersCashback.textContent = won(mt.genCb);
-      el.genMembersCashbackNote.textContent = membersNoteText(mt.genBase, mt.genTier, '일반구매 결제액');
-    }
+    el.genFinalNote.textContent = mt.both
+      ? '롯데 멤버스 5% 캐시백 (현금입금) 차감 후 · 합산 추가 캐시백은 아래 구독·총합에서 반영'
+      : '롯데 멤버스 5% 캐시백 (현금입금) 차감 후';
+    el.genMembersCashbackLabel.textContent = '롯데 멤버스 5% 캐시백 (현금입금)';
+    el.genMembersCashback.textContent = won(mt.genCb);
+    el.genMembersCashbackNote.textContent = membersNoteText(mt.genBase, mt.genTier, '일반구매 결제액');
   }
 
   /* ── 구독 · 웅진프리드라이프 결합 ─────────────── */
@@ -1257,15 +1263,17 @@
     var pay = preedUnits * 40000;
     var refund = preedUnits * 3600000;
     var card = subCard === 'hiclass' ? CARD_DISC : 0;
-    /* 멤버스 5% 캐시백은 카드 조합에 따라 한 곳에서만 계산한다.
-       - 구독 단독: 구독 결제액(월 구독료 × 36) 기준 → 구독 36개월에서 차감
-       - 둘 다 멤버스: 합산 결제액 기준 통합 1회 계산 → 총 최종 체감가에서 차감 */
+    /* 멤버스 5% 캐시백(현금입금) 중 구독 36개월에서 차감하는 몫
+       - 구독 단독(일반구매는 멤버스 아님): 구독 결제액(월 구독료 × 36) 단독 기준 캐시백
+       - 둘 다 멤버스: 합산 결제액 기준 총 캐시백 − 일반구매에서 이미 받는 캐시백 = 합산 추가 캐시백 */
     var subCb = mt.subCb;
+    var extraCb = mt.extraCb;
+    var cbDeduct = mt.both ? extraCb : subCb;
     var net = fee - support - card;
     var total36 = fee * 36;
     var support36 = support * 36;
     var card36 = card * 36;
-    var net36 = net * 36 - subCb;
+    var net36 = net * 36 - cbDeduct;
     var genFinal = Math.max(0, c.final - mt.genCb);
     var full = fee > 0 && net36 === 0;
     var fullByCard = full && support < fee;
@@ -1275,7 +1283,8 @@
       both: mt.both, genMem: mt.genMem, subMem: mt.subMem,
       genBase: mt.genBase, genTier: mt.genTier, genCb: mt.genCb, genFinal: genFinal,
       subBase: mt.subBase, subTier: mt.subTier, subCb: subCb,
-      combBase: mt.combBase, combTier: mt.combTier, combCb: mt.combCb,
+      combBase: mt.combBase, combTier: mt.combTier, combCb: mt.combCb, extraCb: extraCb,
+      cbDeduct: cbDeduct,
       net: net, full: full, fullByCard: fullByCard,
       total36: total36, support36: support36, net36: net36
     };
@@ -1283,13 +1292,17 @@
 
   function updateSub() {
     var s = subCalc();
-    var showSubCb = s.cardSel === 'members' && !s.both;
+    var showSubCb = s.cardSel === 'members';
+    var cbLabel = s.both ? '합산 추가 캐시백 (현금입금)' : '롯데 멤버스 5% 캐시백 (현금입금)';
+    var cbValue = s.both ? s.extraCb : s.subCb;
+    var cbNote = s.both ? extraCombinedNoteText(s) : membersNoteText(s.subBase, s.subTier, '구독 결제액');
     el.subSupport.textContent = won(s.support);
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
     el.subCardMemberCell.hidden = !showSubCb;
-    el.subMembersCashback.textContent = won(s.subCb);
-    el.subMembersCashbackNote.textContent = membersNoteText(s.subBase, s.subTier, '구독 결제액');
+    el.subMembersCashbackLabel.textContent = cbLabel;
+    el.subMembersCashback.textContent = won(cbValue);
+    el.subMembersCashbackNote.textContent = cbNote + (s.both ? ' · 구독 36개월에 반영' : '');
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
     el.sub36Support.textContent = won(s.support36);
@@ -1297,37 +1310,39 @@
     el.sub36CardCell.hidden = s.cardSel !== 'hiclass';
     el.sub36Card.textContent = won(s.card36);
     el.sub36MemberCell.hidden = !showSubCb;
-    el.sub36MemberCashback.textContent = won(s.subCb);
-    el.sub36MemberNote.textContent = membersNoteText(s.subBase, s.subTier, '구독 결제액');
+    el.sub36MemberCashbackLabel.textContent = cbLabel;
+    el.sub36MemberCashback.textContent = won(cbValue);
+    el.sub36MemberNote.textContent = cbNote;
     el.sub36Total.textContent = won(s.total36);
     el.sub36TotalNote.textContent = '월 ' + won(s.fee) + '원 × 36';
     el.sub36NetT.textContent = won(s.net36);
-    el.sub36NetTK.textContent = (s.subCb > 0)
+    el.sub36NetTK.textContent = (s.cbDeduct > 0)
       ? '36개월 실 부담 총액(캐시백 반영)'
       : '36개월 실 부담 총액';
     el.sub36Mode.textContent = s.fee > 0 ? '직접 입력' : '월 구독료 미입력';
 
     var hasSubInput = s.fee > 0 || s.units > 0 || s.cardSel !== 'none';
     el.sumGeneral.textContent = won(s.genFinal);
-    el.sumGeneralNote.textContent = s.both
-      ? '통합 캐시백 차감 전 · 총 최종 체감가에서 1회 차감'
-      : (s.genMem ? '멤버스 5% 캐시백 차감 후' : '위 계산기의 최종 실체감가');
+    el.sumGeneralNote.textContent = s.genMem
+      ? '롯데 멤버스 5% 캐시백 (현금입금) 차감 후'
+      : '위 계산기의 최종 실체감가';
     el.sumSub.textContent = won(s.net36);
     el.sumSubNote.textContent = !hasSubInput
       ? '월 구독료 또는 결합 조건을 입력하면 합산돼요'
-      : (s.both ? '구독 36개월 총 구독료 − 지원금 (통합 캐시백 별도)'
+      : (s.both ? '36개월 실 부담 총액 (합산 추가 캐시백 차감 후)'
         : (s.subCb > 0 ? '36개월 실 부담 총액 (캐시백 반영)' : '36개월 실 부담 총액 (음수면 일반구매에서 차감)'));
     el.sumCombinedCbCell.hidden = !s.both;
-    el.sumCombinedCb.textContent = s.combCb > 0 ? '-' + won(s.combCb) : '0';
-    el.sumCombinedNote.textContent = membersNoteText(s.combBase, s.combTier, '일반구매 + 구독 합산 결제액') + ' · 통합 1회 차감';
+    el.sumCombinedCbLabel.textContent = '합산 추가 캐시백 (현금입금)';
+    el.sumCombinedCb.textContent = won(s.extraCb);
+    el.sumCombinedNote.textContent = extraCombinedNoteText(s) + ' · 구독 36개월에 반영';
     el.sumTotalNote.textContent = s.both
-      ? '일반구매 실체감가 + 구독 36개월 실 부담 총액 − 통합 멤버스 5% 캐시백 (만기 환급금 제외)'
+      ? '일반구매 실체감가 + 구독 36개월 실 부담 총액(합산 추가 캐시백 차감 후) (만기 환급금 제외)'
       : '일반구매 실체감가 + 구독 36개월 실 부담 총액 (만기 환급금 제외)';
-    el.sumTotal.textContent = won(s.genFinal + s.net36 - s.combCb);
+    el.sumTotal.textContent = won(s.genFinal + s.net36);
 
     var hasFee = s.fee > 0;
-    var hasMembersCb = s.subCb > 0;
-    var showNet = hasFee || s.units > 0 || s.cardSel === 'hiclass' || hasMembersCb;
+    var hasMembersCb = s.cbDeduct > 0;
+    var showNet = hasFee || s.units > 0 || s.cardSel !== 'none';
     el.subNetCell.hidden = !showNet;
     el.sub36TotalCell.hidden = !hasFee;
     el.sub36NetTCell.hidden = !showNet;
@@ -1346,7 +1361,9 @@
         el.subNet.innerHTML = won(s.net) + '<span class="u">원</span>';
         el.subNetNote.textContent = s.cardSel === 'hiclass' ? '월 구독료 − 월 지원금 − 카드 할인' : '월 구독료 − 월 지원금';
         el.sub36NetTCell.classList.remove('good');
-        el.sub36NetTNote.textContent = hasMembersCb ? '월 실 부담 × 36 − 캐시백' : '월 실 부담 × 36';
+        el.sub36NetTNote.textContent = hasMembersCb
+          ? (s.both ? '월 실 부담 × 36 − 합산 추가 캐시백' : '월 실 부담 × 36 − 캐시백')
+          : '월 실 부담 × 36';
       }
     } else {
       el.subNetCell.classList.remove('good');
@@ -1568,18 +1585,12 @@
     if (genCard === 'members') {
       L.push('');
       L.push('일반구매 제휴카드 롯데 멤버스카드');
-      if (mt.both) {
-        if (mt.combCb > 0) L.push('통합 멤버스 5% 캐시백 (일반구매 + 구독 합산 결제액 ' + won(mt.combBase) + '원 · ' + tierName(mt.combTier) + ' 구간 자동 적용 · 총 최종 체감가에서 1회 차감) ' + won(mt.combCb) + '원');
-        else L.push('통합 멤버스 5% 캐시백 (일반구매 + 구독 합산 결제액 ' + won(mt.combBase) + '원 · 300만원 미만 · 캐시백 없음)');
-      } else if (mt.genCb > 0) {
-        L.push('롯데 멤버스 5% 캐시백 (일반구매 결제액 ' + won(mt.genBase) + '원 · ' + tierName(mt.genTier) + ' 구간 자동 적용) ' + won(mt.genCb) + '원');
-      } else {
-        L.push('롯데 멤버스 5% 캐시백 (일반구매 결제액 ' + won(mt.genBase) + '원 · 300만원 미만 · 캐시백 없음)');
-      }
+      if (mt.genCb > 0) L.push('롯데 멤버스 5% 캐시백 (현금입금) ' + won(mt.genCb) + '원 (일반구매 결제액 ' + won(mt.genBase) + '원 · ' + tierName(mt.genTier) + ' 구간 자동 적용 · 5%)');
+      else L.push('롯데 멤버스 5% 캐시백 (현금입금) 0원 (일반구매 결제액 ' + won(mt.genBase) + '원 · 300만원 미만 · 캐시백 없음)');
     }
 
     L.push('');
-    L.push('▶ 최종 실체감가 ' + won(genFinal) + '원' + (mt.both ? ' (통합 캐시백 차감 전)' : ''));
+    L.push('▶ 최종 실체감가 ' + won(genFinal) + '원');
     if (months > 0) L.push('▶ ' + months + '개월 무이자 시 월 ' + won(Math.round(genFinal / months)) + '원');
 
     var subActive = s.cardOn || s.units > 0 || s.fee > 0;
@@ -1591,9 +1602,13 @@
       L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
       else if (s.cardSel === 'members') {
-        if (s.both) L.push('롯데 멤버스카드 (일반구매와 통합 5% 캐시백 · 총 최종 체감가에서 1회 차감)');
-        else if (s.subCb > 0) L.push('롯데 멤버스카드 5% 캐시백 (구독 결제액 ' + won(s.subBase) + '원 · ' + tierName(s.subTier) + ' 구간 자동 적용) ' + won(s.subCb) + '원');
-        else L.push('롯데 멤버스카드 (구독 결제액 ' + won(s.subBase) + '원 · 300만원 미만 · 캐시백 없음) · 월 할인 0원');
+        if (s.both) {
+          L.push('롯데 멤버스카드 (일반구매와 합산 5% 캐시백 · 합산 추가 캐시백 ' + won(s.extraCb) + '원은 구독 36개월에 반영)');
+        } else if (s.subCb > 0) {
+          L.push('롯데 멤버스 5% 캐시백 (현금입금) ' + won(s.subCb) + '원 (구독 결제액 ' + won(s.subBase) + '원 · ' + tierName(s.subTier) + ' 구간 자동 적용 · 5%)');
+        } else {
+          L.push('롯데 멤버스 5% 캐시백 (현금입금) 0원 (구독 결제액 ' + won(s.subBase) + '원 · 300만원 미만 · 캐시백 없음) · 월 할인 0원');
+        }
       }
       L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
       L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
@@ -1604,11 +1619,12 @@
       L.push('36개월 총 구독료 ' + won(s.total36) + '원');
       L.push('36개월 총 지원금 ' + won(s.support36) + '원');
       if (s.cardSel === 'hiclass') L.push('36개월 카드 할인 ' + won(s.card36) + '원');
-      else if (s.cardSel === 'members' && !s.both) {
-        if (s.subCb > 0) L.push('36개월 카드 혜택(캐시백) ' + won(s.subCb) + '원');
-        else L.push('36개월 카드 할인 0원');
+      else if (s.cardSel === 'members') {
+        if (s.both) L.push('36개월 합산 추가 캐시백 (현금입금) ' + won(s.extraCb) + '원');
+        else if (s.subCb > 0) L.push('36개월 롯데 멤버스 5% 캐시백 (현금입금) ' + won(s.subCb) + '원');
+        else L.push('36개월 롯데 멤버스 5% 캐시백 (현금입금) 0원');
       }
-      var netLabel = s.subCb > 0
+      var netLabel = s.cbDeduct > 0
         ? '36개월 실 부담 총액(캐시백 반영)' : '36개월 실 부담 총액';
       if (s.full) L.push(netLabel + ' 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
       else L.push(netLabel + ' ' + won(s.net36) + '원');
@@ -1620,10 +1636,10 @@
       L.push('일반구매 실체감가 ' + won(genFinal) + '원');
       L.push('구독 36개월 실 부담 총액 ' + won(s.net36) + '원');
       if (s.both) {
-        if (s.combCb > 0) L.push('통합 멤버스 5% 캐시백 (일반구매 + 구독 합산 결제액 ' + won(s.combBase) + '원 · ' + tierName(s.combTier) + ' 구간 자동 적용 · 1회 차감) -' + won(s.combCb) + '원');
-        else L.push('통합 멤버스 5% 캐시백 (합산 결제액 ' + won(s.combBase) + '원 · 300만원 미만 · 캐시백 없음) 0원');
+        if (s.combTier > 0) L.push('합산 결제액 ' + won(s.combBase) + '원 · 총 캐시백 ' + won(s.combCb) + '원 (현금입금, 일반 ' + won(s.genCb) + '원 + 합산 추가 ' + won(s.extraCb) + '원)');
+        else L.push('합산 결제액 ' + won(s.combBase) + '원 · 300만원 미만 · 총 캐시백 없음 (일반 ' + won(s.genCb) + '원)');
       }
-      L.push('총 최종 체감가 (합산) ' + won(genFinal + s.net36 - s.combCb) + '원');
+      L.push('총 최종 체감가 (합산) ' + won(genFinal + s.net36) + '원');
       if (s.units >= 1) {
         L.push('');
         L.push('※ 안내: 웅진프리드라이프 결합 혜택은 고객센터(1599-3714)에서 걸려오는 녹취 계약(해피콜)까지 완료되어야 최종 적용됩니다. 스팸 전화로 오해하지 마시고 전화 꼭 받아 주세요!');
@@ -1905,6 +1921,7 @@
     el.subCardCell = $('subCardCell');
     el.subCardDisc = $('subCardDisc');
     el.subCardMemberCell = $('subCardMemberCell');
+    el.subMembersCashbackLabel = $('subMembersCashbackLabel');
     el.subMembersCashback = $('subMembersCashback');
     el.subMembersCashbackNote = $('subMembersCashbackNote');
     el.unitsMinus = $('unitsMinus');
@@ -1927,6 +1944,7 @@
     el.sub36CardCell = $('sub36CardCell');
     el.sub36Card = $('sub36Card');
     el.sub36MemberCell = $('sub36MemberCell');
+    el.sub36MemberCashbackLabel = $('sub36MemberCashbackLabel');
     el.sub36MemberCashback = $('sub36MemberCashback');
     el.sub36MemberNote = $('sub36MemberNote');
     el.sub36NetTCell = $('sub36NetTCell');
@@ -1938,6 +1956,7 @@
     el.sumSub = $('sumSub');
     el.sumSubNote = $('sumSubNote');
     el.sumCombinedCbCell = $('sumCombinedCbCell');
+    el.sumCombinedCbLabel = $('sumCombinedCbLabel');
     el.sumCombinedCb = $('sumCombinedCb');
     el.sumCombinedNote = $('sumCombinedNote');
     el.sumTotal = $('sumTotal');
