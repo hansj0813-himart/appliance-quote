@@ -1074,12 +1074,12 @@
   }
 
   /* 롯데 멤버스카드 5% 캐시백 기준 금액
-     월 구독료 > 0 이면 월 구독료 × 36, 아니면 출고가 합계 − 즉시할인 (0 이상) */
+     항상 합산: 일반구매 결제액(정상가 합계 − 즉시할인, 0 이상) + 36개월 총 구독료(월 구독료 × 36) */
   function membersBaseAmount() {
     var fee = num(el.subMonthly.value);
-    if (fee > 0) return fee * 36;
     var c = calc();
-    return Math.max(0, c.listT - num(el.pkg.value));
+    var storePrice = Math.max(0, c.listT - num(el.pkg.value));
+    return storePrice + fee * 36;
   }
 
   /* 기준 금액이 속한 가장 큰 구간(만원). 300만원 미만이면 0 */
@@ -1096,6 +1096,13 @@
   }
 
   function tierName(tier) { return won(tier) + '만원'; }
+
+  /* 결과 셀 부연: 합산 기준 금액과 적용 구간 설명 */
+  function membersBaseNote(s) {
+    return '합산 결제액 ' + won(s.membersBase) + '원 · ' + (s.membersTier > 0
+      ? tierName(s.membersTier) + ' 구간 자동 적용 · 5%'
+      : '300만원 미만 · 캐시백 없음');
+  }
 
   /* 'none' | 'members' | 'hiclass'. 이전 boolean('true'/'false') 값도 호환 */
   function normCard(v) {
@@ -1176,9 +1183,7 @@
     el.subCardDisc.textContent = won(s.card);
     el.subCardMemberCell.hidden = s.cardSel !== 'members';
     el.subMembersCashback.textContent = won(s.cashback);
-    el.subMembersCashbackNote.textContent = s.membersTier > 0
-      ? tierName(s.membersTier) + ' 구간 자동 적용 · 5%'
-      : '300만원 미만 · 캐시백 없음';
+    el.subMembersCashbackNote.textContent = membersBaseNote(s);
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
     el.sub36Support.textContent = won(s.support36);
@@ -1187,9 +1192,7 @@
     el.sub36Card.textContent = won(s.card36);
     el.sub36MemberCell.hidden = s.cardSel !== 'members';
     el.sub36MemberCashback.textContent = won(s.cashback);
-    el.sub36MemberNote.textContent = s.membersTier > 0
-      ? tierName(s.membersTier) + ' 구간 자동 적용 · 5%'
-      : '300만원 미만 · 캐시백 없음';
+    el.sub36MemberNote.textContent = membersBaseNote(s);
     el.sub36Total.textContent = won(s.total36);
     el.sub36TotalNote.textContent = '월 ' + won(s.fee) + '원 × 36';
     el.sub36NetT.textContent = won(s.net36);
@@ -1442,8 +1445,8 @@
       L.push('월 지원금 ' + won(s.support) + '원');
       if (s.cardSel === 'hiclass') L.push('롯데 HI클래스카드 할인(30만원 실적) 18,000원/월 (36개월 648,000원)');
       else if (s.cardSel === 'members') {
-        if (s.cashback > 0) L.push('롯데 멤버스카드 5% 캐시백 (' + tierName(s.membersTier) + ' 구간 자동 적용) ' + won(s.cashback) + '원');
-        else L.push('롯데 멤버스카드 (300만원 미만 · 캐시백 없음) · 월 할인 0원');
+        if (s.cashback > 0) L.push('롯데 멤버스카드 5% 캐시백 (합산 결제액 ' + won(s.membersBase) + '원 · ' + tierName(s.membersTier) + ' 구간 자동 적용) ' + won(s.cashback) + '원');
+        else L.push('롯데 멤버스카드 (합산 결제액 ' + won(s.membersBase) + '원 · 300만원 미만 · 캐시백 없음) · 월 할인 0원');
       }
       L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
       L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
