@@ -1237,7 +1237,7 @@
     } else {
       L.push('월 구독료 ' + won(s.fee) + '원');
     }
-    L.push('웅진프리드라이프 (구독플러스) ' + (s.units > 0 ? '월 ' + (s.units * 4) + '만원' : '미적용') + ' · 지원금 ' + s.tierLabel + ' 기준 (월 ' + won(s.tierMonth) + '원×' + m + ')');
+    L.push('웅진프리드라이프 (구독플러스) ' + (s.units > 0 ? '월 ' + (s.units * 4) + '만원 · 지원금 ' + won(s.support) + '원×' + m : '미적용'));
     L.push('월 구독료 지원금 ' + won(s.support) + '원');
 
     if (s.cardSel === 'hiclass') {
