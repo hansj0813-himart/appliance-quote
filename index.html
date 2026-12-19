@@ -615,6 +615,11 @@
           <div class="disc-note" id="subInstantNote" hidden><span class="disc-main">할인 적용 월 구독료: <b id="subInstantEff">0</b>원</span><span class="disc-sub" id="subInstantNoteSub">(총 구독료 0원 − 즉시할인 0원) ÷ 36개월</span></div>
         </div>
         <div class="field">
+          <label class="lb" for="subCashCashback">현금 캐시백 (익월말 입금)</label>
+          <span class="money"><input id="subCashCashback" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
+          <span class="hint" id="subCashHint">익월말 별도 입금 · 최종 실 부담 총액에서만 차감 (월 구독료·멤버스 5% 구간 미반영)</span>
+        </div>
+        <div class="field">
           <span class="lb" id="unitsLb">웅진프리드라이프 (구독플러스) 구좌 수</span>
           <div class="step" role="group" aria-labelledby="unitsLb">
             <button class="step-btn" id="unitsMinus" type="button" aria-label="구좌 수 줄이기">-</button>
@@ -728,6 +733,11 @@
               <span class="v"><span id="sub36MemberCashback">0</span><span class="u">원</span></span>
               <span class="s" id="sub36MemberNote">36개월 구독료 0원 · 300만원 미만 · 캐시백 없음</span>
             </div>
+            <div class="sres" id="sub36CashCell" hidden>
+              <span class="k" id="sub36CashK">현금 캐시백 (익월말 입금)</span>
+              <span class="v"><span id="sub36Cash">0</span><span class="u">원</span></span>
+              <span class="s" id="sub36CashNote">익월말 별도 입금 · 실 부담 총액에서만 차감</span>
+            </div>
             <div class="sres net-total" id="sub36NetTCell" hidden>
               <span class="k" id="sub36NetTK">36개월 실 부담 총액</span>
               <span class="v"><span id="sub36NetT">0</span><span class="u">원</span></span>
@@ -755,7 +765,8 @@
     subCard: 'aq_sub_card',
     subMonths: 'aq_sub_months',
     subModels: 'aq_sub_models',
-    subInstantDisc: 'aq_sub_instant_disc'
+    subInstantDisc: 'aq_sub_instant_disc',
+    subCashCashback: 'aq_sub_cash_cashback'
   };
 
   /* 이전 버전 계산기가 남긴 저장값 — 초기화 때 함께 지운다 */
@@ -938,6 +949,8 @@
     el.subMonthly.value = (sm == null || num(sm) === 0) ? '' : won(num(sm));
     var sd = lsGet(K.subInstantDisc);
     el.subInstantDisc.value = (sd == null || num(sd) === 0) ? '' : won(num(sd));
+    var cc = lsGet(K.subCashCashback);
+    el.subCashCashback.value = (cc == null || num(cc) === 0) ? '' : won(num(cc));
     var pu = lsGet(K.preedUnits);
     preedUnits = pu == null ? 0 : Math.max(0, Math.min(12, num(pu)));
     supportTier = normTier(lsGet(K.supportTier));
@@ -966,9 +979,14 @@
     var effMonthly = months > 0 ? Math.round(totalFee / months) : 0;
     var cashTier = subCard === 'members' ? autoMembersTier(totalFee) : 0;
     var cashback = subCard === 'members' ? membersCashback(cashTier) : 0;
+    /* 현금 캐시백 (익월말 입금): 익월말 별도 입금이므로 totalFee·effectiveMonthly·
+       월 실 부담 구독료·롯데 멤버스 5% 구간 판정(totalFee 기준)에는 반영하지 않고
+       최종 혜택가(실 부담 총액)에서만 차감한다. */
+    var cashCashback = Math.max(0, num(el.subCashCashback.value));
     var net = effMonthly - support - card;
     var cardBenefitTotal = subCard === 'hiclass' ? cardTotal : cashback;
     var netTotal = totalFee - supportTotal - cardBenefitTotal;
+    var finalTotalBurden = netTotal - cashCashback;
     var full = effMonthly > 0 && netTotal === 0;
     var fullByCard = full && support < effMonthly;
     return {
@@ -978,8 +996,9 @@
       cardSel: subCard, cardOn: subCard !== 'none', card: card, cardTotal: cardTotal,
       rawTotalFee: rawTotalFee, instantDisc: instantDisc, effMonthly: effMonthly,
       totalFee: totalFee, cashTier: cashTier, cashback: cashback,
-      cardBenefitTotal: cardBenefitTotal,
-      net: net, netTotal: netTotal, full: full, fullByCard: fullByCard
+      cashCashback: cashCashback, cardBenefitTotal: cardBenefitTotal,
+      net: net, netTotal: netTotal, finalTotalBurden: finalTotalBurden,
+      full: full, fullByCard: fullByCard
     };
   }
 
@@ -1031,17 +1050,20 @@
       el.heroNet.textContent = won(s.net);
       el.heroUnit.hidden = false;
     }
-    var over = s.net < 0 || s.netTotal < 0;
+    var netBasis = [];
+    if (s.cashback > 0) netBasis.push('캐시백');
+    if (s.cashCashback > 0) netBasis.push('현금 캐시백');
+    var over = s.net < 0 || s.finalTotalBurden < 0;
     el.heroNote.hidden = !over;
     if (over) {
       el.heroNote.textContent = s.net < 0
         ? '지원금·카드 혜택이 구독료보다 월 ' + won(-s.net) + '원 많습니다'
-        : mLabel + ' 캐시백 반영 후 실 부담 총액이 ' + won(-s.netTotal) + '원 마이너스입니다';
+        : mLabel + ' ' + (netBasis.length ? netBasis.join('·') + ' 반영' : '캐시백 반영') + ' 후 실 부담 총액이 ' + won(-s.finalTotalBurden) + '원 마이너스입니다';
     }
-    el.heroTotal36.textContent = won(s.netTotal);
+    el.heroTotal36.textContent = won(s.finalTotalBurden);
     el.heroTotal36Note.textContent = s.full
-      ? (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원')
-      : (s.cashback > 0 ? '캐시백 반영 · 만기 환급금 제외' : '만기 환급금 제외');
+      ? ((s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + (s.cashCashback > 0 ? ' · ' + netBasis.join('·') + ' 반영' : ''))
+      : (netBasis.length ? netBasis.join('·') + ' 반영 · 만기 환급금 제외' : '만기 환급금 제외');
     el.heroTotalFee.textContent = won(s.totalFee);
     el.heroSupport36.textContent = won(s.supportTotal);
     el.heroSupport36Note.textContent = s.units > 0 ? '구좌당 ' + s.tierLabel + ' × ' + s.units + '구좌' : '미적용';
@@ -1075,7 +1097,7 @@
     el.subPay.textContent = won(s.pay);
     el.subRefund.textContent = won(s.refund);
 
-    var showNet = s.fee > 0 || s.units > 0 || s.cardSel !== 'none' || s.instantDisc > 0;
+    var showNet = s.fee > 0 || s.units > 0 || s.cardSel !== 'none' || s.instantDisc > 0 || s.cashCashback > 0;
     el.subNetCell.hidden = !showNet;
     el.sub36TotalCell.hidden = !(s.fee > 0 || s.instantDisc > 0);
     el.sub36NetTCell.hidden = !showNet;
@@ -1087,14 +1109,16 @@
         el.subNetNote.textContent = s.fullByCard
           ? '월 지원금 + 카드 할인으로 구독료 전액 할인'
           : '월 지원금이 구독료 전액을 덮습니다';
-        el.sub36NetTCell.classList.add('good');
-        el.sub36NetTNote.textContent = s.fullByCard ? mLabel + ' 전액 할인' : mLabel + ' 전액 지원';
+        el.sub36NetTCell.classList.toggle('good', s.cashCashback === 0);
+        el.sub36NetTNote.textContent = s.cashCashback > 0
+          ? '월 실 부담 × ' + m + ' − 현금 캐시백'
+          : (s.fullByCard ? mLabel + ' 전액 할인' : mLabel + ' 전액 지원');
       } else {
         el.subNetCell.classList.remove('good');
         el.subNet.innerHTML = won(s.net) + '<span class="u">원</span>';
         el.subNetNote.textContent = s.cardSel === 'hiclass' ? '월 구독료 − 월 지원금 − 카드 할인' : '월 구독료 − 월 지원금';
         el.sub36NetTCell.classList.remove('good');
-        el.sub36NetTNote.textContent = s.cashback > 0 ? '월 실 부담 × ' + m + ' − 캐시백' : '월 실 부담 × ' + m;
+        el.sub36NetTNote.textContent = '월 실 부담 × ' + m + (s.cashback > 0 ? ' − 캐시백' : '') + (s.cashCashback > 0 ? ' − 현금 캐시백' : '');
       }
     } else {
       el.subNetCell.classList.remove('good');
@@ -1120,12 +1144,15 @@
     el.sub36MemberCashbackLabel.textContent = '롯데 멤버스 5% 캐시백 (현금입금)';
     el.sub36MemberCashback.textContent = won(s.cashback);
     el.sub36MemberNote.textContent = memberNote;
-    el.sub36NetTK.textContent = s.cashback > 0 ? mLabel + ' 실 부담 총액(캐시백 반영)' : mLabel + ' 실 부담 총액';
-    el.sub36NetT.textContent = won(s.netTotal);
+    var showCashCb = s.cashCashback > 0;
+    el.sub36CashCell.hidden = !showCashCb;
+    el.sub36Cash.textContent = showCashCb ? '-' + won(s.cashCashback) : '0';
+    el.sub36NetTK.textContent = netBasis.length ? mLabel + ' 실 부담 총액(' + netBasis.join('·') + ' 반영)' : mLabel + ' 실 부담 총액';
+    el.sub36NetT.textContent = won(s.finalTotalBurden);
     el.sub36Mode.textContent = s.fee > 0 ? '직접 입력' : '월 구독료 미입력';
 
     updateOddSpan(el.subRes.querySelectorAll('.sres'));
-    updateOddSpan([el.sub36EffCell, el.sub36TotalCell, el.sub36SupportCell, el.sub36CardCell, el.sub36MemberCell]);
+    updateOddSpan([el.sub36EffCell, el.sub36TotalCell, el.sub36SupportCell, el.sub36CardCell, el.sub36MemberCell, el.sub36CashCell]);
   }
 
   function renderSupport() {
@@ -1239,11 +1266,17 @@
     } else if (s.cardSel === 'members') {
       L.push(mLabel + ' 롯데 멤버스 5% 캐시백 (현금입금) ' + won(s.cashback) + '원');
     }
-    var netLabel = s.cashback > 0 ? mLabel + ' 실 부담 총액(캐시백 반영)' : mLabel + ' 실 부담 총액';
-    if (s.full) {
+    if (s.cashCashback > 0) {
+      L.push('현금 캐시백 (익월말 입금) -' + won(s.cashCashback) + '원');
+    }
+    var netBasis = [];
+    if (s.cashback > 0) netBasis.push('캐시백');
+    if (s.cashCashback > 0) netBasis.push('현금 캐시백');
+    var netLabel = netBasis.length ? mLabel + ' 실 부담 총액(' + netBasis.join('·') + ' 반영)' : mLabel + ' 실 부담 총액';
+    if (s.full && s.cashCashback === 0) {
       L.push(netLabel + ' 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
     } else {
-      L.push(netLabel + ' ' + won(s.netTotal) + '원');
+      L.push(netLabel + ' ' + won(s.finalTotalBurden) + '원');
     }
 
     if (s.units >= 1) {
@@ -1358,8 +1391,10 @@
     subModels = [''];
     el.subMonthly.value = '';
     el.subInstantDisc.value = '';
+    el.subCashCashback.value = '';
     lsSet(K.subMonthly, '0');
     lsSet(K.subInstantDisc, '0');
+    lsSet(K.subCashCashback, '0');
     lsSet(K.preedUnits, '0');
     lsSet(K.supportTier, '72');
     lsSet(K.subCard, 'none');
@@ -1388,6 +1423,12 @@
     el.subInstantDisc.addEventListener('input', function () {
       formatMoneyField(el.subInstantDisc);
       lsSet(K.subInstantDisc, String(num(el.subInstantDisc.value)));
+      updateAll();
+    });
+
+    el.subCashCashback.addEventListener('input', function () {
+      formatMoneyField(el.subCashCashback);
+      lsSet(K.subCashCashback, String(num(el.subCashCashback.value)));
       updateAll();
     });
 
@@ -1461,6 +1502,7 @@
     el.addModelBtn = $('addModelBtn');
     el.subMonthly = $('subMonthly');
     el.subInstantDisc = $('subInstantDisc');
+    el.subCashCashback = $('subCashCashback');
     el.subInstantNote = $('subInstantNote');
     el.subInstantEff = $('subInstantEff');
     el.subInstantNoteSub = $('subInstantNoteSub');
@@ -1509,6 +1551,8 @@
     el.sub36MemberCashbackLabel = $('sub36MemberCashbackLabel');
     el.sub36MemberCashback = $('sub36MemberCashback');
     el.sub36MemberNote = $('sub36MemberNote');
+    el.sub36CashCell = $('sub36CashCell');
+    el.sub36Cash = $('sub36Cash');
     el.sub36NetTCell = $('sub36NetTCell');
     el.sub36NetTK = $('sub36NetTK');
     el.sub36NetT = $('sub36NetT');
