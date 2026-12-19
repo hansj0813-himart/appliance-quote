@@ -405,9 +405,9 @@
     font-size: 16px;
     font-weight: 700;
   }
-  .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
-  .quick .chip { padding: 0 6px; font-size: 13px; }
-  .quick .chip[data-u="0"] { grid-column: 1 / -1; }
+  .quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
+  .quick .chip { min-width: 0; padding: 0 2px; font-size: 14px; white-space: nowrap; }
+  .quick .chip[data-u="0"] { grid-column: 1 / -1; padding: 0 12px; }
   .card-chips { grid-template-columns: minmax(0, 1fr); }
   .card-chips .chip { padding: 4px 10px; font-size: 13.5px; line-height: 1.25; }
 
@@ -467,9 +467,7 @@
     .stats { grid-template-columns: repeat(4, 1fr); }
     .actions { grid-template-columns: 1.4fr 1fr; }
     .sub-card { grid-column: 1 / -1; }
-    .sub-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
+    .sub-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }  }
 
   /* ── 구좌당 지원금 선택 칩 ───────────────── */
   .support-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -605,18 +603,18 @@
           </div>
           <div class="quick" id="unitsQuick" role="group" aria-label="구좌 수 빠른 선택">
             <button class="chip" type="button" data-u="0" aria-pressed="true">미적용(0)</button>
-            <button class="chip" type="button" data-u="1" aria-pressed="false">1구좌</button>
-            <button class="chip" type="button" data-u="2" aria-pressed="false">2구좌</button>
-            <button class="chip" type="button" data-u="3" aria-pressed="false">3구좌</button>
-            <button class="chip" type="button" data-u="4" aria-pressed="false">4구좌</button>
-            <button class="chip" type="button" data-u="5" aria-pressed="false">5구좌</button>
-            <button class="chip" type="button" data-u="6" aria-pressed="false">6구좌</button>
-            <button class="chip" type="button" data-u="7" aria-pressed="false">7구좌</button>
-            <button class="chip" type="button" data-u="8" aria-pressed="false">8구좌</button>
-            <button class="chip" type="button" data-u="9" aria-pressed="false">9구좌</button>
-            <button class="chip" type="button" data-u="10" aria-pressed="false">10구좌</button>
-            <button class="chip" type="button" data-u="11" aria-pressed="false">11구좌</button>
-            <button class="chip" type="button" data-u="12" aria-pressed="false">12구좌</button>
+            <button class="chip" type="button" data-u="1" aria-pressed="false" aria-label="1구좌">1</button>
+            <button class="chip" type="button" data-u="2" aria-pressed="false" aria-label="2구좌">2</button>
+            <button class="chip" type="button" data-u="3" aria-pressed="false" aria-label="3구좌">3</button>
+            <button class="chip" type="button" data-u="4" aria-pressed="false" aria-label="4구좌">4</button>
+            <button class="chip" type="button" data-u="5" aria-pressed="false" aria-label="5구좌">5</button>
+            <button class="chip" type="button" data-u="6" aria-pressed="false" aria-label="6구좌">6</button>
+            <button class="chip" type="button" data-u="7" aria-pressed="false" aria-label="7구좌">7</button>
+            <button class="chip" type="button" data-u="8" aria-pressed="false" aria-label="8구좌">8</button>
+            <button class="chip" type="button" data-u="9" aria-pressed="false" aria-label="9구좌">9</button>
+            <button class="chip" type="button" data-u="10" aria-pressed="false" aria-label="10구좌">10</button>
+            <button class="chip" type="button" data-u="11" aria-pressed="false" aria-label="11구좌">11</button>
+            <button class="chip" type="button" data-u="12" aria-pressed="false" aria-label="12구좌">12</button>
           </div>
         </div>
         <div class="field">
