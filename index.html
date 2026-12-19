@@ -1098,12 +1098,12 @@
     var base = subCard === 'members' ? membersBaseAmount() : 0;
     var tier = subCard === 'members' ? autoMembersTier(base) : 0;
     var cashback = membersCashback(tier);
-    var net = Math.max(0, fee - support - card);
+    var net = fee - support - card;
     var total36 = fee * 36;
     var support36 = support * 36;
     var card36 = card * 36;
-    var net36 = Math.max(0, net * 36 - cashback);
-    var full = fee > 0 && (support36 + card36 + cashback) >= total36;
+    var net36 = net * 36 - cashback;
+    var full = fee > 0 && net36 === 0;
     var fullByCard = full && support < fee;
     return {
       units: preedUnits, fee: fee, support: support, pay: pay, refund: refund,
@@ -1145,7 +1145,7 @@
 
     var hasFee = s.fee > 0;
     var hasMembersCb = s.cardSel === 'members' && s.cashback > 0;
-    var showNet = hasFee || s.cardSel === 'hiclass' || hasMembersCb;
+    var showNet = hasFee || s.units > 0 || s.cardSel === 'hiclass' || hasMembersCb;
     el.subNetCell.hidden = !showNet;
     el.sub36TotalCell.hidden = !hasFee;
     el.sub36NetTCell.hidden = !showNet;
