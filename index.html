@@ -370,7 +370,7 @@
   .model-add { width: 100%; }
   .model-add:disabled { opacity: .45; cursor: default; }
 
-  /* ── 구독 · 웅진프리드라이프 결합 ─────────────── */
+  /* ── 구독 · 웅진프리드라이프 (구독플러스) 결합 ─────────────── */
   .sub-grid { display: grid; gap: 12px; margin-top: 12px; min-width: 0; }
   .sub-form { display: grid; gap: 12px; min-width: 0; }
   .sub-out { display: grid; gap: 12px; min-width: 0; }
@@ -575,7 +575,7 @@
 
   <section class="card sub-card" aria-labelledby="subTitle">
     <div class="card-head">
-      <h2 id="subTitle">가전 구독 · 웅진프리드라이프</h2>
+      <h2 id="subTitle">가전 구독 · 웅진프리드라이프 (구독플러스)</h2>
     </div>
 
     <div class="sub-grid">
@@ -595,7 +595,7 @@
           <span class="money"><input id="subMonthly" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="u">원</span></span>
         </div>
         <div class="field">
-          <span class="lb" id="unitsLb">웅진프리드라이프 구좌 수</span>
+          <span class="lb" id="unitsLb">웅진프리드라이프 (구독플러스) 구좌 수</span>
           <div class="step" role="group" aria-labelledby="unitsLb">
             <button class="step-btn" id="unitsMinus" type="button" aria-label="구좌 수 줄이기">-</button>
             <span class="step-val" id="unitsVal" aria-live="polite">0구좌</span>
@@ -1139,7 +1139,7 @@
     var s = subCalc();
     var m = s.months;
     var mLabel = m + '개월';
-    var L = ['[가전 구독 · 웅진프리드라이프 견적]', ''];
+    var L = ['[가전 구독 · 웅진프리드라이프 (구독플러스) 견적]', ''];
 
     var models = summaryModels();
     if (models.length) {
@@ -1148,7 +1148,7 @@
     }
 
     L.push('월 구독료 ' + won(s.fee) + '원');
-    L.push('웅진프리드라이프 ' + s.units + '구좌 · 구좌당 지원금 ' + s.tierLabel + ' (월 ' + won(s.tierMonth) + '원×' + m + ')');
+    L.push('웅진프리드라이프 (구독플러스) ' + s.units + '구좌 · 구좌당 지원금 ' + s.tierLabel + ' (월 ' + won(s.tierMonth) + '원×' + m + ')');
     L.push('월 구독료 지원금 ' + won(s.support) + '원');
 
     if (s.cardSel === 'hiclass') {
@@ -1187,7 +1187,7 @@
 
     if (s.units >= 1) {
       L.push('');
-      L.push('※ 안내: 웅진프리드라이프 결합 혜택은 고객센터(1599-3714)에서 걸려오는 녹취 계약(해피콜)까지 완료되어야 최종 적용됩니다. 스팸 전화로 오해하지 마시고 전화 꼭 받아 주세요!');
+      L.push('※ 안내: 웅진프리드라이프 (구독플러스) 결합 혜택은 고객센터(1599-3714)에서 걸려오는 녹취 계약(해피콜)까지 완료되어야 최종 적용됩니다. 스팸 전화로 오해하지 마시고 전화 꼭 받아 주세요!');
     }
 
     return L.join('\n');
