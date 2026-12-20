@@ -563,7 +563,7 @@
       <div class="stat">
         <span class="k" id="heroTotalK">36개월 실 부담 총액</span>
         <span class="v"><span id="heroTotal36">0</span><span class="u">원</span></span>
-        <span class="sub" id="heroTotal36Note">만기 환급금 제외</span>
+        <span class="sub" id="heroTotal36Note"></span>
       </div>
       <div class="stat">
         <span class="k" id="heroFeeK">36개월 총 구독료</span>
@@ -755,7 +755,7 @@
     </div>
   </section>
 
-  <p class="foot" id="footNote">입력하면 자동으로 저장됩니다 · 36개월 기준 · 만기 환급금 제외</p>
+  <p class="foot" id="footNote">입력하면 자동으로 저장됩니다 · 36개월 기준</p>
 </main>
 
 <p class="sr" id="sr" role="status" aria-live="polite"></p>
@@ -1048,7 +1048,7 @@
     el.heroCardK.textContent = mLabel + ' 카드 혜택';
     el.supportLb.textContent = '지원금 (' + mLabel + ')';
     el.cardHint.textContent = '롯데 멤버스카드: ' + mLabel + ' 구독료 5% 캐시백 (현금입금) · 롯데 HI클래스카드: 월 30만원 실적 시 -18,000원/월';
-    el.footNote.textContent = '입력하면 자동으로 저장됩니다 · ' + mLabel + ' 기준 · 만기 환급금 제외';
+    el.footNote.textContent = '입력하면 자동으로 저장됩니다 · ' + mLabel + ' 기준';
     el.sub36Title.textContent = mLabel + ' 기준';
     el.sub36TotalK.textContent = mLabel + ' 총 구독료';
     el.sub36SupportK.textContent = mLabel + ' 총 지원금';
@@ -1084,7 +1084,7 @@
     el.heroTotal36.textContent = won(s.finalTotalBurden);
     el.heroTotal36Note.textContent = s.full
       ? ((s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + (s.cashCashback > 0 ? ' · ' + netBasis.join('·') + ' 반영' : ''))
-      : (netBasis.length ? netBasis.join('·') + ' 반영 · 만기 환급금 제외' : '만기 환급금 제외');
+      : (netBasis.length ? netBasis.join('·') + ' 반영' : '');
     el.heroTotalFee.textContent = won(s.totalFee);
     el.heroSupport36.textContent = won(s.supportTotal);
     el.heroSupport36Note.textContent = s.units > 0 ? '월 ' + (s.units * 4) + '만원 (' + s.tierLabel + ' × ' + s.units + ')' : '미적용';
