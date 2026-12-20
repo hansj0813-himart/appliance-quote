@@ -1261,12 +1261,14 @@
       L.push('• 웅진프리드라이프 (구독플러스) : 미적용');
     }
     if (s.cardSel === 'hiclass') {
-      L.push('• 제휴카드 할인 (롯데 HI클래스카드, 월 30만원 실적 시) : -18,000원/월');
+      L.push('• 제휴카드 할인 (롯데 HI클래스카드, 월 30만원 실적 시) : 월 18,000원 할인');
     } else if (s.cardSel === 'members' && s.cashback > 0) {
       L.push('• 제휴카드 : 롯데 멤버스카드 (5% 캐시백 ' + won(s.cashback) + '원 익월말 현금입금)');
     }
     if (s.full) {
       L.push('→ 월 실 부담 구독료 : 0원 (' + (s.fullByCard ? '전액 할인' : '전액 지원') + ')');
+    } else if (s.net < 0) {
+      L.push('→ 월 실 부담 구독료 : 0원 (매월 ' + won(Math.abs(s.net)) + '원 추가 혜택)');
     } else {
       L.push('→ 월 실 부담 구독료 : ' + won(s.net) + '원');
     }
@@ -1275,24 +1277,27 @@
     L.push('■ ' + mLabel + ' 전체 혜택 정리');
     L.push('• 총 구독료' + (s.instantDisc > 0 ? '(즉시할인 반영)' : '') + ' : ' + won(s.totalFee) + '원');
     if (s.units > 0) {
-      L.push('• 구독플러스 총 지원금 : -' + won(s.supportTotal) + '원');
+      L.push('• 구독플러스 총 지원금 : ' + won(s.supportTotal) + '원 지원');
     }
     if (s.cardSel === 'hiclass') {
-      L.push('• 카드 할인 (' + mLabel + ') : -' + won(s.cardTotal) + '원');
+      L.push('• 카드 할인 (' + mLabel + ') : ' + won(s.cardTotal) + '원 할인');
     } else if (s.cardSel === 'members' && s.cashback > 0) {
-      L.push('• 롯데 멤버스 5% 캐시백 (익월말 현금입금) : -' + won(s.cashback) + '원');
+      L.push('• 롯데 멤버스 5% 캐시백 (익월말 현금입금) : ' + won(s.cashback) + '원 입금');
     }
     if (s.cashCashback > 0) {
-      L.push('• 현금 캐시백 (익월말 입금) : -' + won(s.cashCashback) + '원');
+      L.push('• 현금 캐시백 (익월말 입금) : ' + won(s.cashCashback) + '원 입금');
     }
     var netBasis = [];
     if (s.cashback > 0) netBasis.push('캐시백');
     if (s.cashCashback > 0) netBasis.push('현금 캐시백');
     var netSuffix = netBasis.length ? '(' + netBasis.join('·') + ' 반영)' : '';
-    if (s.full && s.cashCashback === 0 && s.cashback === 0) {
-      L.push('→ ' + mLabel + ' 최종 실 부담 총액 : 0원 (' + (s.fullByCard ? '전액 할인' : '전액 지원') + ')');
+    var netLabel = mLabel + ' 최종 실 부담 총액' + netSuffix;
+    if (s.finalTotalBurden < 0) {
+      L.push('→ ' + netLabel + ' : 0원 (총 ' + won(Math.abs(s.finalTotalBurden)) + '원 추가 혜택)');
+    } else if (s.full && s.cashCashback === 0 && s.cashback === 0) {
+      L.push('→ ' + netLabel + ' : 0원 (' + (s.fullByCard ? '전액 할인' : '전액 지원') + ')');
     } else {
-      L.push('→ ' + mLabel + ' 최종 실 부담 총액' + netSuffix + ' : ' + won(s.finalTotalBurden) + '원');
+      L.push('→ ' + netLabel + ' : ' + won(s.finalTotalBurden) + '원');
     }
 
     if (s.units > 0) {
