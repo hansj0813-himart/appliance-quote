@@ -1238,66 +1238,72 @@
     var s = subCalc();
     var m = s.months;
     var mLabel = m + '개월';
-    var L = ['[가전 구독 · 웅진프리드라이프 (구독플러스) 견적]', ''];
-
     var models = summaryModels();
+    var L = [s.units > 0 ? '[롯데하이마트 연수점 · 가전 구독 견적 안내]' : '[롯데하이마트 연수점 · 가전 구독 견적]'];
+
     if (models.length) {
-      L.push('구독 모델: ' + models.join(', '));
       L.push('');
-    }
-
-    if (s.instantDisc > 0) {
-      L.push('월 가전 구독료 ' + won(s.fee) + '원');
-      L.push('즉시할인 ' + won(s.instantDisc) + '원');
-      L.push('할인 적용 월 구독료 ' + won(s.effMonthly) + '원 ((총 구독료 ' + won(s.rawTotalFee) + '원 − 즉시할인 ' + won(Math.min(s.instantDisc, s.rawTotalFee)) + '원) ÷ ' + m + '개월)');
-    } else {
-      L.push('월 구독료 ' + won(s.fee) + '원');
-    }
-    L.push('웅진프리드라이프 (구독플러스) ' + (s.units > 0 ? '월 ' + (s.units * 4) + '만원 · 지원금 ' + won(s.support) + '원×' + m : '미적용'));
-    L.push('월 구독료 지원금 ' + won(s.support) + '원');
-
-    if (s.cardSel === 'hiclass') {
-      L.push('롯데 HI클래스카드 할인 (월 30만원 실적 시) 18,000원/월 · ' + mLabel + ' ' + won(s.cardTotal) + '원');
-    } else if (s.cardSel === 'members') {
-      if (s.cashback > 0) {
-        L.push('롯데 멤버스 5% 캐시백 (현금입금) ' + won(s.cashback) + '원 (' + mLabel + ' 구독료 ' + won(s.totalFee) + '원 · ' + tierName(s.cashTier) + ' 구간 자동 적용 · 5%)');
-      } else {
-        L.push('롯데 멤버스 5% 캐시백 (현금입금) 0원 (' + mLabel + ' 구독료 ' + won(s.totalFee) + '원 · 300만원 미만 · 캐시백 없음)');
-      }
-    }
-
-    L.push('월 납입액 ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
-    L.push('10년 만기 100% 환급금 ' + won(s.refund) + '원');
-    if (s.full) {
-      L.push('월 실 부담 구독료 없음 · ' + (s.fullByCard ? '구독료 전액 할인 (0원)' : '구독료 전액 지원 (0원)'));
-    } else {
-      L.push('월 실 부담 구독료 ' + won(s.net) + '원');
+      L.push('■ 구독 모델');
+      L.push(models.join(', '));
     }
 
     L.push('');
-    L.push(mLabel + ' 기준');
+    L.push('■ 월 납부 및 혜택 요약 (' + mLabel + ')');
     if (s.instantDisc > 0) {
-      L.push(mLabel + ' 총 구독료(즉시할인 반영) ' + won(s.totalFee) + '원');
+      L.push('• 월 가전 구독료 : ' + won(s.effMonthly) + '원');
+      L.push('  (정상 총액 ' + won(s.rawTotalFee) + '원 − 즉시할인 ' + won(Math.min(s.instantDisc, s.rawTotalFee)) + '원)');
     } else {
-      L.push(mLabel + ' 총 구독료 ' + won(s.totalFee) + '원');
+      L.push('• 월 가전 구독료 : ' + won(s.fee) + '원');
     }
-    L.push(mLabel + ' 총 지원금 ' + won(s.supportTotal) + '원');
+    if (s.units > 0) {
+      L.push('• 웅진프리드라이프 (구독플러스) : 월 ' + (s.units * 4) + '만원 · 지원금 ' + won(s.support) + '원×' + m);
+    } else {
+      L.push('• 웅진프리드라이프 (구독플러스) : 미적용');
+    }
     if (s.cardSel === 'hiclass') {
-      L.push(mLabel + ' 카드 할인 ' + won(s.cardTotal) + '원');
+      L.push('• 제휴카드 할인 (롯데 HI클래스카드, 월 30만원 실적 시) : -18,000원/월');
     } else if (s.cardSel === 'members') {
-      L.push(mLabel + ' 롯데 멤버스 5% 캐시백 (현금입금) ' + won(s.cashback) + '원');
+      if (s.cashback > 0) {
+        L.push('• 제휴카드 : 롯데 멤버스카드 (5% 캐시백 ' + won(s.cashback) + '원 익월말 현금입금)');
+      } else {
+        L.push('• 제휴카드 : 롯데 멤버스카드 (300만원 미만 캐시백 없음)');
+      }
+    }
+    if (s.full) {
+      L.push('→ 월 실 부담 구독료 : 0원 (' + (s.fullByCard ? '전액 할인' : '전액 지원') + ')');
+    } else {
+      L.push('→ 월 실 부담 구독료 : ' + won(s.net) + '원');
+    }
+
+    L.push('');
+    L.push('■ ' + mLabel + ' 전체 혜택 정리');
+    L.push('• 총 구독료' + (s.instantDisc > 0 ? '(즉시할인 반영)' : '') + ' : ' + won(s.totalFee) + '원');
+    if (s.units > 0) {
+      L.push('• 구독플러스 총 지원금 : -' + won(s.supportTotal) + '원');
+    }
+    if (s.cardSel === 'hiclass') {
+      L.push('• 카드 할인 (' + mLabel + ') : -' + won(s.cardTotal) + '원');
+    } else if (s.cardSel === 'members') {
+      L.push('• 롯데 멤버스 5% 캐시백 (익월말 현금입금) : ' + (s.cashback > 0 ? '-' + won(s.cashback) + '원' : '0원'));
     }
     if (s.cashCashback > 0) {
-      L.push('현금 캐시백 (익월말 입금) -' + won(s.cashCashback) + '원');
+      L.push('• 현금 캐시백 (익월말 입금) : -' + won(s.cashCashback) + '원');
     }
     var netBasis = [];
     if (s.cashback > 0) netBasis.push('캐시백');
     if (s.cashCashback > 0) netBasis.push('현금 캐시백');
-    var netLabel = netBasis.length ? mLabel + ' 실 부담 총액(' + netBasis.join('·') + ' 반영)' : mLabel + ' 실 부담 총액';
-    if (s.full && s.cashCashback === 0) {
-      L.push(netLabel + ' 0원 (' + (s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원') + ')');
+    var netSuffix = netBasis.length ? '(' + netBasis.join('·') + ' 반영)' : '';
+    if (s.full && s.cashCashback === 0 && s.cashback === 0) {
+      L.push('→ ' + mLabel + ' 최종 실 부담 총액 : 0원 (' + (s.fullByCard ? '전액 할인' : '전액 지원') + ')');
     } else {
-      L.push(netLabel + ' ' + won(s.finalTotalBurden) + '원');
+      L.push('→ ' + mLabel + ' 최종 실 부담 총액' + netSuffix + ' : ' + won(s.finalTotalBurden) + '원');
+    }
+
+    if (s.units > 0) {
+      L.push('');
+      L.push('■ 웅진프리드라이프 (구독플러스) 적립 안내');
+      L.push('• 월 납입액 : ' + won(s.pay) + '원 (90개월 납입 + 30개월 거치)');
+      L.push('• 10년 만기 100% 환급금 : ' + won(s.refund) + '원');
     }
 
     if (s.units >= 1) {
