@@ -1090,7 +1090,7 @@
     el.heroSupport36Note.textContent = s.units > 0 ? '월 ' + (s.units * 4) + '만원 (' + s.tierLabel + ' × ' + s.units + ')' : '미적용';
     el.heroCard.textContent = won(s.cardBenefitTotal);
     el.heroCardNote.textContent = s.cardSel === 'hiclass' ? '롯데 HI클래스카드'
-      : s.cardSel === 'members' ? '롯데 멤버스 5% 캐시백 (현금입금)' : '미적용';
+      : s.cardSel === 'members' && s.cashback > 0 ? '롯데 멤버스 5% 캐시백 (현금입금)' : '미적용';
 
     /* 즉시할인 반영 월 구독료 안내 */
     var hasDisc = s.instantDisc > 0;
@@ -1108,7 +1108,7 @@
     el.subCardCell.hidden = s.cardSel !== 'hiclass';
     el.subCardDisc.textContent = won(s.card);
 
-    var showMember = s.cardSel === 'members';
+    var showMember = s.cardSel === 'members' && s.cashback > 0;
     var memberNote = membersNoteText(s.totalFee, s.cashTier, mLabel + ' 구독료');
     el.subCardMemberCell.hidden = !showMember;
     el.subMembersCashbackLabel.textContent = '롯데 멤버스 5% 캐시백 (현금입금)';
@@ -1262,12 +1262,8 @@
     }
     if (s.cardSel === 'hiclass') {
       L.push('• 제휴카드 할인 (롯데 HI클래스카드, 월 30만원 실적 시) : -18,000원/월');
-    } else if (s.cardSel === 'members') {
-      if (s.cashback > 0) {
-        L.push('• 제휴카드 : 롯데 멤버스카드 (5% 캐시백 ' + won(s.cashback) + '원 익월말 현금입금)');
-      } else {
-        L.push('• 제휴카드 : 롯데 멤버스카드 (300만원 미만 캐시백 없음)');
-      }
+    } else if (s.cardSel === 'members' && s.cashback > 0) {
+      L.push('• 제휴카드 : 롯데 멤버스카드 (5% 캐시백 ' + won(s.cashback) + '원 익월말 현금입금)');
     }
     if (s.full) {
       L.push('→ 월 실 부담 구독료 : 0원 (' + (s.fullByCard ? '전액 할인' : '전액 지원') + ')');
@@ -1283,8 +1279,8 @@
     }
     if (s.cardSel === 'hiclass') {
       L.push('• 카드 할인 (' + mLabel + ') : -' + won(s.cardTotal) + '원');
-    } else if (s.cardSel === 'members') {
-      L.push('• 롯데 멤버스 5% 캐시백 (익월말 현금입금) : ' + (s.cashback > 0 ? '-' + won(s.cashback) + '원' : '0원'));
+    } else if (s.cardSel === 'members' && s.cashback > 0) {
+      L.push('• 롯데 멤버스 5% 캐시백 (익월말 현금입금) : -' + won(s.cashback) + '원');
     }
     if (s.cashCashback > 0) {
       L.push('• 현금 캐시백 (익월말 입금) : -' + won(s.cashCashback) + '원');
