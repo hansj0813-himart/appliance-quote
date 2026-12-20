@@ -1,6 +1,6 @@
 {
-  "name": "롯데하이마트 연수점 가전 구독 계산기",
-  "short_name": "가전견적",
+  "name": "롯데하이마트 구독 견적서",
+  "short_name": "구독 견적서",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",
