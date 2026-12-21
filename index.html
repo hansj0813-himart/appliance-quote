@@ -429,8 +429,11 @@
     .quick .chip { padding: 0 1px; font-size: 13px; letter-spacing: -.02em; }
     .quick .chip[data-u="0"] { padding: 0 12px; letter-spacing: 0; }
   }
-  .card-chips { grid-template-columns: minmax(0, 1fr); }
-  .card-chips .chip { padding: 4px 10px; font-size: 13.5px; line-height: 1.25; }
+  .card-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-chips .chip { min-width: 0; padding: 4px 8px; font-size: 13.5px; line-height: 1.25; }
+  @media (max-width: 360px) {
+    .card-chips .chip { padding: 4px 4px; font-size: 12.5px; letter-spacing: -.02em; }
+  }
 
   .subres {
     display: grid;
@@ -666,7 +669,6 @@
         <div class="field">
           <span class="lb" id="cardDiscLb">구독 제휴카드</span>
           <div class="chips card-chips" id="cardDisc" role="group" aria-labelledby="cardDiscLb">
-            <button class="chip" type="button" data-c="none" aria-pressed="true">미적용</button>
             <button class="chip" type="button" data-c="members" aria-pressed="false">롯데 멤버스카드</button>
             <button class="chip" type="button" data-c="hiclass" aria-pressed="false">롯데 HI클래스카드</button>
           </div>
@@ -1483,7 +1485,8 @@
     el.cardDisc.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-c]');
       if (!btn) return;
-      setCard(btn.getAttribute('data-c'));
+      var id = normCard(btn.getAttribute('data-c'));
+      setCard(id === subCard ? 'none' : id);
     });
 
     el.addModelBtn.addEventListener('click', addModel);
