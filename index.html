@@ -542,7 +542,60 @@
   .sub36-grid .sres.net-total.good .k,
   .sub36-grid .sres.net-total.good .v,
   .sub36-grid .sres.net-total.good .v .u,
-  .sub36-grid .sres.net-total.good .s { color: var(--good); }
+  /* ── 보내는 사람 (지점·이름·연락처 · 카톡 요약 맨 아래 표시) ── */
+  .sender {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: var(--r-in);
+    background: rgb(255 255 255 / .10);
+  }
+  .sender-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sender-title { margin: 0; font-size: 13px; font-weight: 700; color: #FFFFFF; line-height: 1.3; }
+  .sender-title small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: rgb(255 255 255 / .72);
+  }
+  .sender-clear {
+    appearance: none;
+    border: 0;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 10px;
+    margin: -6px -4px -6px 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(255 255 255 / .82);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 160ms ease-out;
+  }
+  .sender-clear:active { transform: scale(.96); background: rgb(255 255 255 / .16); }
+  .sender-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; margin-top: 10px; }
+  .sender-field { display: grid; gap: 4px; min-width: 0; }
+  .sender-field.wide { grid-column: 1 / -1; }
+  .sender-field .lb { font-size: 11.5px; color: rgb(255 255 255 / .76); line-height: 1.2; }
+  .sender-input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #18191E;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sender-input::placeholder { color: #7A8089; font-weight: 500; }
+  .sender-input:focus { outline: none; box-shadow: 0 0 0 2px #FF8A92; }
+  .sender-hint { margin: 8px 2px 0; font-size: 11.5px; color: rgb(255 255 255 / .72); line-height: 1.45; }
+  @media (max-width: 360px) {
+    .sender-input { font-size: 14px; padding: 0 9px; }
+  }
 
 </style>
 </head>
@@ -583,6 +636,28 @@
         <span class="v"><span id="heroCard">0</span><span class="u">원</span></span>
         <span class="sub" id="heroCardNote">미적용</span>
       </div>
+    </div>
+
+    <div class="sender" aria-labelledby="senderTitle">
+      <div class="sender-head">
+        <p class="sender-title" id="senderTitle">보내는 사람<small>카톡 요약 맨 아래에 표시돼요</small></p>
+        <button class="sender-clear" id="senderClear" type="button" aria-label="보내는 사람 정보 지우기">지우기</button>
+      </div>
+      <div class="sender-grid">
+        <label class="sender-field">
+          <span class="lb">지점</span>
+          <input class="sender-input" id="senderBranch" type="text" placeholder="예: 강남점" autocomplete="organization" maxlength="30">
+        </label>
+        <label class="sender-field">
+          <span class="lb">이름</span>
+          <input class="sender-input" id="senderName" type="text" placeholder="예: 한상진" autocomplete="name" maxlength="30">
+        </label>
+        <label class="sender-field wide">
+          <span class="lb">연락처</span>
+          <input class="sender-input" id="senderPhone" type="tel" inputmode="tel" placeholder="예: 010-1234-5678" autocomplete="tel" maxlength="20">
+        </label>
+      </div>
+      <p class="sender-hint">한 번 입력하면 견적 초기화 후에도 유지돼요. 직접 지우면 삭제돼요.</p>
     </div>
 
     <div class="actions">
@@ -779,6 +854,12 @@
 
   /* 이전 버전 계산기가 남긴 저장값 — 초기화 때 함께 지운다 */
   var LEGACY_KEYS = ['aq_items', 'aq_pkg', 'aq_card', 'aq_cashback', 'aq_gift', 'aq_months', 'aq_gen_card'];
+
+  /* 보내는 사람 정보(지점·이름·연락처) — 견적 상태 키(K)·LEGACY_KEYS 와 완전히 분리된 전용 키.
+     '새 견적 초기화'(onReset)에서는 지우지 않는다. 사용자가 입력칸을 비우거나
+     '지우기'를 눌렀을 때만 저장값이 지워진다. */
+  var SENDER_KEY = 'aq_sender_info_v1';
+  var SENDER_MAX = { branch: 30, name: 30, phone: 20 };
 
   var SUPPORT_TIERS = {
     '72': { label: '72만원', total: 720000, sub: { '36': '월 2만원×36', '60': '월 1.2만원×60' } },
@@ -980,6 +1061,7 @@
     subCard = normCard(lsGet(K.subCard));
     subMonths = normMonths(lsGet(K.subMonths));
     loadModels();
+    loadSender();
   }
 
   /* ── 계산 ─────────────────────────────── */
@@ -1235,6 +1317,80 @@
     updateAll();
   }
 
+  /* ── 보내는 사람 (지점·이름·연락처) ───────── */
+  function cleanSenderText(v, max) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  function readSender() {
+    return {
+      branch: cleanSenderText(el.senderBranch.value, SENDER_MAX.branch),
+      name: cleanSenderText(el.senderName.value, SENDER_MAX.name),
+      phone: cleanSenderText(el.senderPhone.value, SENDER_MAX.phone)
+    };
+  }
+  function loadSender() {
+    var raw = lsGet(SENDER_KEY);
+    var v = null;
+    if (raw != null) { try { v = JSON.parse(raw); } catch (e) { v = null; } }
+    if (!v || typeof v !== 'object') v = {};
+    el.senderBranch.value = cleanSenderText(v.branch, SENDER_MAX.branch);
+    el.senderName.value = cleanSenderText(v.name, SENDER_MAX.name);
+    el.senderPhone.value = cleanSenderText(v.phone, SENDER_MAX.phone);
+  }
+  function saveSender() {
+    var s = readSender();
+    if (!s.branch && !s.name && !s.phone) { lsRemove(SENDER_KEY); return; }
+    lsSet(SENDER_KEY, JSON.stringify(s));
+  }
+  function clearSender() {
+    el.senderBranch.value = '';
+    el.senderName.value = '';
+    el.senderPhone.value = '';
+    lsRemove(SENDER_KEY);
+    el.sr.textContent = '보내는 사람 정보를 지웠습니다';
+  }
+  /* 연락처: 휴대폰(01x)·서울(02) 숫자를 이어 치면 하이픈을 넣어 준다.
+     하이픈·문자 등 자유 입력은 손대지 않는다. */
+  function formatPhoneInput(inp) {
+    var v = inp.value;
+    if (!v || /[^\d-]/.test(v)) return;
+    var d = v.replace(/-/g, '');
+    var out;
+    if (/^01/.test(d)) {
+      if (d.length > 3 && d.length <= 7) out = d.slice(0, 3) + '-' + d.slice(3);
+      else if (d.length > 7 && d.length <= 11) out = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      else out = d;
+    } else if (/^02/.test(d)) {
+      if (d.length > 2 && d.length <= 6) out = '02-' + d.slice(2);
+      else if (d.length > 6 && d.length <= 10) out = '02-' + d.slice(2, 6) + '-' + d.slice(6);
+      else out = d;
+    } else {
+      return;
+    }
+    if (out === v) return;
+    var start = inp.selectionStart;
+    var digitsBefore = (typeof start === 'number') ? v.slice(0, start).replace(/\D/g, '').length : -1;
+    inp.value = out;
+    if (digitsBefore >= 0) {
+      var pos = 0, seen = 0;
+      while (pos < out.length && seen < digitsBefore) {
+        if (/\d/.test(out.charAt(pos))) seen++;
+        pos++;
+      }
+      try { inp.setSelectionRange(pos, pos); } catch (e) {}
+    }
+  }
+  /* 카톡 요약 맨 아래에 붙는 보내는 사람 줄. 셋 다 비어 있으면 아무 줄도 만들지 않는다. */
+  function summarySender() {
+    var s = readSender();
+    if (!s.branch && !s.name && !s.phone) return [];
+    var L = ['', '────────────', '문의 · 상담'];
+    if (s.branch) L.push('지점: ' + s.branch);
+    if (s.name) L.push('담당: ' + s.name);
+    if (s.phone) L.push('연락처: ' + s.phone);
+    return L;
+  }
+
   /* ── 견적 요약 ─────────────────────────── */
   function buildSummary() {
     var s = subCalc();
@@ -1313,6 +1469,9 @@
       L.push('');
       L.push('※ 안내: 웅진프리드라이프 (구독플러스) 결합 혜택은 고객센터(1599-3714)에서 걸려오는 녹취 계약(해피콜)까지 완료되어야 최종 적용됩니다. 스팸 전화로 오해하지 마시고 전화 꼭 받아 주세요!');
     }
+
+    var senderLines = summarySender();
+    for (var si = 0; si < senderLines.length; si++) L.push(senderLines[si]);
 
     return L.join('\n');
   }
@@ -1432,6 +1591,7 @@
     lsSet(K.subModels, JSON.stringify(subModels));
     LEGACY_KEYS.forEach(lsRemove);
 
+    /* 보내는 사람 정보(SENDER_KEY)는 여기서 지우지 않는다 — 사용자가 직접 지울 때만 삭제 */
     hideFallback();
     renderModels();
     renderSupport();
@@ -1519,6 +1679,15 @@
       if (!btn) return;
       removeModel(num(btn.getAttribute('data-i')));
     });
+
+    function onSenderInput(e) {
+      if (e.target === el.senderPhone) formatPhoneInput(el.senderPhone);
+      saveSender();
+    }
+    el.senderBranch.addEventListener('input', onSenderInput);
+    el.senderName.addEventListener('input', onSenderInput);
+    el.senderPhone.addEventListener('input', onSenderInput);
+    el.senderClear.addEventListener('click', clearSender);
 
     el.copyBtn.addEventListener('click', copySummary);
     el.fallbackClose.addEventListener('click', hideFallback);
@@ -1609,6 +1778,10 @@
     el.sub36NetT = $('sub36NetT');
     el.sub36NetTNote = $('sub36NetTNote');
     el.sr = $('sr');
+    el.senderBranch = $('senderBranch');
+    el.senderName = $('senderName');
+    el.senderPhone = $('senderPhone');
+    el.senderClear = $('senderClear');
 
     wire();
     loadAll();
