@@ -597,6 +597,80 @@
     .sender-input { font-size: 14px; padding: 0 9px; }
   }
 
+  /* ── 명함 사진 ─────────────────────────── */
+  .card-photo { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .16); }
+  .card-empty[hidden], .card-preview[hidden] { display: none; }
+  .card-photo-lb { display: block; margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: rgb(255 255 255 / .76); line-height: 1.2; }
+  .card-add {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / .16);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 160ms ease-out;
+  }
+  .card-add:active { transform: scale(.98); background: rgb(255 255 255 / .24); }
+  .card-add:focus-within { box-shadow: 0 0 0 2px #FF8A92; }
+  .card-add .glyph { width: 18px; height: 18px; color: #FFFFFF; }
+  .card-add input[type="file"] { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  .card-photo-hint { margin: 7px 2px 0; font-size: 11.5px; color: rgb(255 255 255 / .72); line-height: 1.45; }
+  .card-photo-hint.err { color: #FFC9A8; font-weight: 600; }
+  .card-preview { display: grid; gap: 8px; }
+  .card-thumb { display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 10px; background: #FFFFFF; border: 1px solid rgb(255 255 255 / .55); }
+  .card-thumb img { display: block; max-width: 100%; max-height: 150px; width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+  .card-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card-act {
+    appearance: none; border: 0; min-height: 44px; padding: 0 10px; border-radius: 10px;
+    background: rgb(255 255 255 / .16); color: #FFFFFF; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: transform 120ms ease-out, background 160ms ease-out;
+  }
+  .card-act:active { transform: scale(.97); background: rgb(255 255 255 / .24); }
+  .card-act.danger { background: rgb(255 255 255 / .08); color: #FFC9CD; }
+
+  /* ── 견적 · 명함 이미지 카드 버튼 ─────────── */
+  .btn.image-card { background: #FFFFFF; color: #17191F; font-weight: 700; box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
+  .btn.image-card:hover { background: #FFE9EB; }
+  .btn.image-card .glyph { color: #E60012; }
+
+  /* ── 견적 · 명함 이미지 카드 모달 ───────────── */
+  body.modal-open { overflow: hidden; }
+  .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgb(8 9 12 / .64); }
+  .modal[hidden] { display: none; }
+  .modal-panel {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 440px; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px);
+    overflow: hidden; background: var(--card); color: var(--text);
+    border-radius: 20px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 24px 64px rgb(0 0 0 / .4);
+  }
+  .modal-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .modal-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  .modal-x { appearance: none; border: 0; flex: 0 0 44px; width: 44px; min-height: 44px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 20px; line-height: 1; cursor: pointer; }
+  .modal-preview { flex: 1 1 auto; min-height: 0; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; background: var(--fill); padding: 6px; }
+  .modal-preview img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .modal-actions { flex: 0 0 auto; display: grid; gap: 8px; margin-top: 12px; }
+  .modal-btn {
+    appearance: none; text-decoration: none; border: 0; width: 100%; min-height: 48px; padding: 0 14px;
+    border-radius: 14px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer; transition: transform 120ms ease-out, background 160ms ease-out;
+  }
+  .modal-btn:active { transform: scale(.98); }
+  .modal-btn.primary { background: var(--brand); color: #FFFFFF; }
+  .modal-btn.primary:hover { background: var(--brand-strong); }
+  .modal-btn.ghost { background: var(--fill); color: var(--text); }
+  .modal-msg { flex: 0 0 auto; margin: 10px 2px 0; padding: 9px 11px; border-radius: 10px; background: var(--brand-tint); color: var(--brand-text); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+  .modal-msg.ok { background: var(--fill); color: var(--good); }
+  .modal-msg[hidden] { display: none; }
+
 </style>
 </head>
 <body>
@@ -658,10 +732,30 @@
         </label>
       </div>
       <p class="sender-hint">한 번 입력하면 견적 초기화 후에도 유지돼요. 직접 지우면 삭제돼요.</p>
+
+      <div class="card-photo" id="cardPhoto">
+        <span class="card-photo-lb" id="cardPhotoLb">명함 사진</span>
+        <div class="card-empty" id="cardEmpty">
+          <label class="card-add" id="cardAddLabel">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-4.5 3.4 3 2.6-2.2L20 17"/></svg>
+            <input type="file" id="cardFileInput" accept="image/*" aria-label="명함 사진 첨부">
+            <span>명함 사진 첨부</span>
+          </label>
+        </div>
+        <div class="card-preview" id="cardPreview" hidden>
+          <div class="card-thumb"><img id="cardPreviewImg" alt="등록한 명함 사진 미리보기"></div>
+          <div class="card-acts">
+            <button class="card-act" id="cardChangeBtn" type="button">변경</button>
+            <button class="card-act danger" id="cardDeleteBtn" type="button">삭제</button>
+          </div>
+        </div>
+        <p class="card-photo-hint" id="cardHintText">한 번 등록하면 견적 초기화 후에도 유지돼요.</p>
+      </div>
     </div>
 
     <div class="actions">
       <button class="btn primary" id="copyBtn" type="button"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 3.6h11.6v16.8l-2.9-1.7-2.9 1.7-2.9-1.7-2.9 1.7V3.6Z"/><path d="M9 8.4h6"/><path d="M9 12h6"/></svg>카톡 견적 요약 복사</button>
+      <button class="btn image-card" id="imageCardBtn" type="button"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-4.5 3.4 3 2.6-2.2L20 17"/></svg>견적 · 명함 이미지 카드</button>
       <button class="btn ghost" id="resetBtn" type="button">새 견적 초기화</button>
     </div>
 
@@ -835,6 +929,24 @@
   <p class="foot" id="footNote">입력하면 자동으로 저장됩니다 · 36개월 기준</p>
 </main>
 
+<div class="modal" id="imageCardModal" role="dialog" aria-modal="true" aria-labelledby="imageCardTitle" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 class="modal-title" id="imageCardTitle">견적 · 명함 이미지 카드</h2>
+      <button class="modal-x" id="imageCardX" type="button" aria-label="이미지 카드 닫기">×</button>
+    </div>
+    <div class="modal-preview">
+      <img id="imageCardPreview" alt="견적 · 명함 이미지 카드 미리보기">
+    </div>
+    <p class="modal-msg" id="imageCardMsg" hidden></p>
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="imageCardShareBtn" type="button">카톡 · 공유하기</button>
+      <a class="modal-btn ghost" id="imageCardSave" download="himart-quote-card.jpg" href="#">이미지 저장</a>
+      <button class="modal-btn ghost" id="imageCardCloseBtn" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <p class="sr" id="sr" role="status" aria-live="polite"></p>
 
 <script>
@@ -860,6 +972,11 @@
      '지우기'를 눌렀을 때만 저장값이 지워진다. */
   var SENDER_KEY = 'aq_sender_info_v1';
   var SENDER_MAX = { branch: 30, name: 30, phone: 20 };
+  /* 명함 사진 — 견적 상태 키(K)·LEGACY_KEYS·SENDER_KEY 와 분리된 전용 키.
+     '새 견적 초기화'(onReset)에서도 지우지 않는다. 명함 영역의 '삭제' 버튼을 눌렀을 때만 지운다. */
+  var CARD_KEY = 'aq_sender_card_v1';
+  var CARD_HINT = '한 번 등록하면 견적 초기화 후에도 유지돼요.';
+  var CARD_MAX_EDGE = 1200;
 
   var SUPPORT_TIERS = {
     '72': { label: '72만원', total: 720000, sub: { '36': '월 2만원×36', '60': '월 1.2만원×60' } },
@@ -880,6 +997,10 @@
   var armedReset = false;
   var armTimer = 0;
   var copiedTimer = 0;
+  var senderCard = null;
+  var lastCardDataUrl = '';
+  var lastCardFile = null;
+  var imageCardBusy = false;
   var copyBusy = false;
 
   function $(id) { return document.getElementById(id); }
@@ -1062,6 +1183,8 @@
     subMonths = normMonths(lsGet(K.subMonths));
     loadModels();
     loadSender();
+    loadSenderCard();
+    renderSenderCard();
   }
 
   /* ── 계산 ─────────────────────────────── */
@@ -1351,6 +1474,114 @@
   }
   /* 연락처: 휴대폰(01x)·서울(02) 숫자를 이어 치면 하이픈을 넣어 준다.
      하이픈·문자 등 자유 입력은 손대지 않는다. */
+  /* ── 명함 사진 (aq_sender_card_v1) ─────────── */
+  function setCardHint(msg, isErr) {
+    el.cardHintText.textContent = msg || CARD_HINT;
+    el.cardHintText.className = isErr ? 'card-photo-hint err' : 'card-photo-hint';
+  }
+  function loadSenderCard() {
+    senderCard = null;
+    var raw = lsGet(CARD_KEY);
+    if (raw == null) return;
+    try {
+      var v = JSON.parse(raw);
+      if (v && typeof v.dataUrl === 'string' && /^data:image\//.test(v.dataUrl)) senderCard = v;
+    } catch (e) { senderCard = null; }
+  }
+  function renderSenderCard() {
+    var has = !!(senderCard && senderCard.dataUrl);
+    el.cardEmpty.hidden = has;
+    el.cardPreview.hidden = !has;
+    if (has) {
+      if (el.cardPreviewImg.getAttribute('src') !== senderCard.dataUrl) el.cardPreviewImg.src = senderCard.dataUrl;
+    } else {
+      el.cardPreviewImg.removeAttribute('src');
+    }
+  }
+  function readFileAsDataURL(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || '')); };
+      r.onerror = function () { reject(r.error || new Error('read')); };
+      r.readAsDataURL(file);
+    });
+  }
+  function loadImageEl(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('image')); };
+      img.src = src;
+    });
+  }
+  /* 최대 가로 maxW(비율 유지)로 줄이고, 흰 배경 위에 그려 JPEG 로 압축한다(투명 PNG 대응). */
+  function encodeCardImage(img, maxW, quality) {
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error('empty');
+    var scale = Math.min(1, maxW / w);
+    var cw = Math.max(1, Math.round(w * scale));
+    var ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, cw, ch);
+    return c.toDataURL('image/jpeg', quality);
+  }
+  function storeSenderCard(dataUrl, name) {
+    var obj = {
+      dataUrl: dataUrl,
+      name: name,
+      size: Math.round((dataUrl.length - (dataUrl.indexOf(',') + 1)) * 0.75),
+      updatedAt: new Date().toISOString()
+    };
+    try { localStorage.setItem(CARD_KEY, JSON.stringify(obj)); }
+    catch (e) { return false; }
+    senderCard = obj;
+    return true;
+  }
+  function handleCardFile(file) {
+    if (!file) return;
+    if (file.type && !/^image\//.test(file.type)) {
+      setCardHint('이미지 파일만 첨부할 수 있어요.', true);
+      return;
+    }
+    setCardHint(CARD_HINT, false);
+    var fileName = String(file.name || '명함 사진').slice(0, 80);
+    readFileAsDataURL(file).then(function (src) {
+      return loadImageEl(src);
+    }).then(function (img) {
+      var url = encodeCardImage(img, CARD_MAX_EDGE, 0.85);
+      var ok = (url.length <= 900000) && storeSenderCard(url, fileName);
+      if (!ok) {
+        /* 용량이 크거나 저장에 실패하면 품질 0.7 · 900px 로 1회만 재압축한다. */
+        var retryUrl = null;
+        try { retryUrl = encodeCardImage(img, 900, 0.7); } catch (e) { retryUrl = null; }
+        ok = !!(retryUrl && storeSenderCard(retryUrl, fileName));
+      }
+      if (!ok) {
+        setCardHint('명함 사진을 저장하지 못했어요. 더 작은 사진으로 다시 시도해 주세요.', true);
+        return;
+      }
+      renderSenderCard();
+      el.sr.textContent = '명함 사진을 첨부했습니다';
+    }).catch(function () {
+      setCardHint('사진을 불러오지 못했어요. 다른 이미지로 다시 시도해 주세요.', true);
+    });
+  }
+  function clearSenderCard() {
+    senderCard = null;
+    lsRemove(CARD_KEY);
+    setCardHint(CARD_HINT, false);
+    renderSenderCard();
+    el.sr.textContent = '명함 사진을 삭제했습니다';
+  }
+
   function formatPhoneInput(inp) {
     var v = inp.value;
     if (!v || /[^\d-]/.test(v)) return;
@@ -1476,6 +1707,537 @@
     return L.join('\n');
   }
 
+  /* ── 견적 · 명함 이미지 카드 (canvas 1080px 세로형) ───── */
+  var CARD_FONT = 'Pretendard, "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+  function cardFont(ctx, size, weight) { ctx.font = (weight || 500) + ' ' + size + 'px ' + CARD_FONT; }
+  function cardRR(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function cardTextWidth(ctx, text, size, weight) {
+    cardFont(ctx, size, weight);
+    return ctx.measureText(String(text)).width;
+  }
+  /* 글자 조각(세그먼트) { text, c, w } 을 maxW 에 맞춰 줄바꿈 배치한다. */
+  function layoutRich(ctx, segs, maxW, size) {
+    var toks = [];
+    for (var si = 0; si < segs.length; si++) {
+      var sg = segs[si];
+      var parts = String(sg.text).split(/(\s+)/);
+      for (var pi = 0; pi < parts.length; pi++) {
+        var p = parts[pi];
+        if (!p) continue;
+        var stc = sg.c || '#23262E';
+        var swg = sg.w || 500;
+        if (/^\s+$/.test(p)) {
+          cardFont(ctx, size, swg);
+          toks.push({ t: ' ', space: true, c: stc, wgt: swg, tw: ctx.measureText(' ').width });
+          continue;
+        }
+        cardFont(ctx, size, swg);
+        if (ctx.measureText(p).width > maxW && p.length > 1) {
+          for (var ci = 0; ci < p.length; ci++) {
+            cardFont(ctx, size, swg);
+            toks.push({ t: p.charAt(ci), space: false, c: stc, wgt: swg, tw: ctx.measureText(p.charAt(ci)).width });
+          }
+        } else {
+          toks.push({ t: p, space: false, c: stc, wgt: swg, tw: ctx.measureText(p).width });
+        }
+      }
+    }
+    var lines = [[]];
+    var cx = 0;
+    for (var i = 0; i < toks.length; i++) {
+      var tk = toks[i];
+      if (tk.space) {
+        if (cx === 0) continue;
+        lines[lines.length - 1].push(tk);
+        cx += tk.tw;
+        continue;
+      }
+      if (cx > 0 && cx + tk.tw > maxW) {
+        lines.push([]);
+        cx = 0;
+      }
+      lines[lines.length - 1].push(tk);
+      cx += tk.tw;
+    }
+    for (var li = 0; li < lines.length; li++) {
+      var ln = lines[li];
+      while (ln.length && ln[ln.length - 1].space) ln.pop();
+    }
+    return lines;
+  }
+  function paintRich(ctx, lines, x, y, size, lineH) {
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    for (var li = 0; li < lines.length; li++) {
+      var cx = x;
+      var ln = lines[li];
+      for (var ti = 0; ti < ln.length; ti++) {
+        var tk = ln[ti];
+        cardFont(ctx, size, tk.wgt);
+        ctx.fillStyle = tk.c;
+        ctx.fillText(tk.t, cx, y + li * lineH);
+        cx += tk.tw;
+      }
+    }
+    return y + lines.length * lineH;
+  }
+  /* buildSummary() 결과를 카드 섹션·줄로 나눈다. 보내는 사람 블록은 따로 그린다. */
+  function parseCardBlocks(text) {
+    var raw = String(text || '').split('\n');
+    var blocks = [];
+    var cur = null;
+    for (var i = 0; i < raw.length; i++) {
+      var line = raw[i];
+      if (line === '────────────' || line === '문의 · 상담') break;
+      if (/^\[.*\]$/.test(line.trim())) continue;
+      if (/^■/.test(line)) {
+        cur = { title: line.replace(/^■\s*/, '').trim(), rows: [] };
+        blocks.push(cur);
+        continue;
+      }
+      if (!line.trim()) continue;
+      if (!cur) { cur = { title: '', rows: [] }; blocks.push(cur); }
+      if (/^•\s/.test(line)) cur.rows.push({ type: 'bullet', text: line.replace(/^•\s*/, '').trim() });
+      else if (/^→\s/.test(line)) cur.rows.push({ type: 'arrow', text: line.replace(/^→\s*/, '').trim() });
+      else if (/^※\s/.test(line)) cur.rows.push({ type: 'note', text: line.trim() });
+      else if (/^\s{2,}\(/.test(line)) cur.rows.push({ type: 'sub', text: line.trim() });
+      else cur.rows.push({ type: 'plain', text: line.trim() });
+    }
+    return blocks;
+  }
+  function collectImageCardData() {
+    var s = subCalc();
+    var m = s.months;
+    var mLabel = m + '개월';
+    var monthlyValue, monthlySub = '', monthlyTone = 'brand';
+    if (s.full) {
+      monthlyValue = '0원';
+      monthlySub = s.fullByCard ? '구독료 전액 할인' : '구독료 전액 지원';
+      monthlyTone = 'good';
+    } else if (s.net < 0) {
+      monthlyValue = '0원';
+      monthlySub = '매월 ' + won(Math.abs(s.net)) + '원 추가 혜택';
+      monthlyTone = 'good';
+    } else {
+      monthlyValue = won(s.net) + '원';
+    }
+    var basis = [];
+    if (s.cashback > 0) basis.push('캐시백');
+    if (s.cashCashback > 0) basis.push('현금 캐시백');
+    var totalValue, totalSub = '', totalTone = 'dark';
+    if (s.finalTotalBurden < 0) {
+      totalValue = '0원';
+      totalSub = '총 ' + won(Math.abs(s.finalTotalBurden)) + '원 추가 혜택';
+      totalTone = 'good';
+    } else if (s.full && s.cashCashback === 0 && s.cashback === 0) {
+      totalValue = '0원';
+      totalSub = s.fullByCard ? '전액 할인' : '전액 지원';
+      totalTone = 'good';
+    } else {
+      totalValue = won(s.finalTotalBurden) + '원';
+    }
+    if (basis.length) totalSub = (totalSub ? totalSub + ' · ' : '') + basis.join('·') + ' 반영';
+    return {
+      blocks: parseCardBlocks(buildSummary()),
+      monthsLabel: mLabel,
+      monthlyLabel: '월 실 부담 구독료',
+      monthlyValue: monthlyValue,
+      monthlySub: monthlySub,
+      monthlyTone: monthlyTone,
+      totalLabel: mLabel + ' 실 부담 총액',
+      totalValue: totalValue,
+      totalSub: totalSub,
+      totalTone: totalTone,
+      sender: readSender(),
+      cardDataUrl: (senderCard && senderCard.dataUrl) ? senderCard.dataUrl : ''
+    };
+  }
+  function cardToneColor(tone) {
+    if (tone === 'good') return '#1B6B3A';
+    if (tone === 'brand') return '#E60012';
+    return '#17191F';
+  }
+  function layoutCardRow(ctx, row, maxW) {
+    if (row.type === 'bullet') {
+      var ti = row.text.indexOf(' : ');
+      var segs;
+      if (ti >= 0) {
+        segs = [
+          { text: '• ', c: '#E60012', w: 800 },
+          { text: row.text.slice(0, ti + 3), c: '#4B5260', w: 500 },
+          { text: row.text.slice(ti + 3), c: '#17191F', w: 700 }
+        ];
+      } else {
+        segs = [
+          { text: '• ', c: '#E60012', w: 800 },
+          { text: row.text, c: '#23262E', w: 500 }
+        ];
+      }
+      var lines = layoutRich(ctx, segs, maxW - 30, 33);
+      return { type: 'bullet', lines: lines, size: 33, lineH: 50, height: Math.max(1, lines.length) * 50, indent: 30 };
+    }
+    if (row.type === 'arrow') {
+      var al = layoutRich(ctx, [{ text: '→ ', c: '#C80010', w: 800 }, { text: row.text, c: '#B0000E', w: 700 }], maxW - 76, 33);
+      return { type: 'arrow', lines: al, size: 33, lineH: 50, height: al.length * 50 + 40 };
+    }
+    if (row.type === 'note') {
+      var nl = layoutRich(ctx, [{ text: row.text, c: '#7A4A00', w: 500 }], maxW - 64, 28);
+      return { type: 'note', lines: nl, size: 28, lineH: 44, height: nl.length * 44 + 40 };
+    }
+    if (row.type === 'sub') {
+      var sl = layoutRich(ctx, [{ text: row.text, c: '#5B6170', w: 500 }], maxW - 30, 28);
+      return { type: 'sub', lines: sl, size: 28, lineH: 44, height: sl.length * 44, indent: 30 };
+    }
+    var pl = layoutRich(ctx, [{ text: row.text, c: '#17191F', w: 700 }], maxW, 34);
+    return { type: 'plain', lines: pl, size: 34, lineH: 52, height: pl.length * 52 };
+  }
+  function paintCardRow(ctx, lay, x, y, maxW) {
+    if (lay.type === 'arrow') {
+      ctx.fillStyle = '#FFF1F2';
+      cardRR(ctx, x, y, maxW, lay.height, 18);
+      ctx.fill();
+      paintRich(ctx, lay.lines, x + 26, y + 20, lay.size, lay.lineH);
+    } else if (lay.type === 'note') {
+      ctx.fillStyle = '#FFF7E8';
+      cardRR(ctx, x, y, maxW, lay.height, 18);
+      ctx.fill();
+      paintRich(ctx, lay.lines, x + 32, y + 20, lay.size, lay.lineH);
+    } else {
+      paintRich(ctx, lay.lines, x + (lay.indent || 0), y, lay.size, lay.lineH);
+    }
+    return y + lay.height;
+  }
+  function paintImageCard(ctx, W, data, cardImg) {
+    var PAD = 44;
+    var INNER = W - PAD * 2;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#F1F3F6';
+    ctx.fillRect(0, 0, W, 10000);
+
+    /* 상단 헤더: 레드 포인트 바 + 다크 차콜 */
+    var HEAD_H = 218;
+    ctx.fillStyle = '#E60012';
+    ctx.fillRect(0, 0, W, 16);
+    ctx.fillStyle = '#17191F';
+    ctx.fillRect(0, 16, W, HEAD_H - 16);
+    cardFont(ctx, 34, 700);
+    ctx.fillStyle = 'rgba(255,255,255,.76)';
+    ctx.fillText('롯데하이마트', PAD, 16 + 40);
+    cardFont(ctx, 62, 800);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('가전 구독 견적 안내', PAD, 16 + 96);
+    cardFont(ctx, 28, 700);
+    var badge = '구독 견적서';
+    var badgeW = ctx.measureText(badge).width + 48;
+    ctx.fillStyle = '#E60012';
+    cardRR(ctx, W - PAD - badgeW, 16 + 42, badgeW, 58, 29);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(badge, W - PAD - badgeW + 24, 16 + 42 + 14);
+
+    var y = HEAD_H + 28;
+
+    /* 핵심 요약 박스 */
+    var sx = PAD + 40;
+    var sw = INNER - 80;
+    var colW = Math.floor((sw - 24) / 2);
+    var monthlySubLines = data.monthlySub
+      ? layoutRich(ctx, [{ text: data.monthlySub, c: data.monthlyTone === 'good' ? '#1B6B3A' : '#5B6170', w: 700 }], sw, 34)
+      : [];
+    var monthlySubH = monthlySubLines.length ? monthlySubLines.length * 48 + 4 : 0;
+    var totalSubLines = data.totalSub
+      ? layoutRich(ctx, [{ text: data.totalSub, c: '#5B6170', w: 600 }], colW, 26)
+      : [];
+    var totalSubH = totalSubLines.length ? totalSubLines.length * 38 + 10 : 0;
+    var sumH = 38 + 46 + 104 + monthlySubH + 28 + 2 + 24 + 42 + 58 + totalSubH + 36;
+    ctx.save();
+    ctx.shadowColor = 'rgba(23,25,31,.10)';
+    ctx.shadowBlur = 36;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#FFFFFF';
+    cardRR(ctx, PAD, y, INNER, sumH, 34);
+    ctx.fill();
+    ctx.restore();
+
+    var ty = y + 38;
+    cardFont(ctx, 34, 600);
+    ctx.fillStyle = '#5B6170';
+    ctx.fillText(data.monthlyLabel, sx, ty);
+    ty += 46;
+    cardFont(ctx, 94, 800);
+    ctx.fillStyle = cardToneColor(data.monthlyTone);
+    ctx.fillText(data.monthlyValue, sx, ty);
+    ty += 104;
+    if (monthlySubLines.length) {
+      ty = paintRich(ctx, monthlySubLines, sx, ty, 34, 48) + 4;
+    }
+    ty += 28;
+    ctx.fillStyle = '#E6E8ED';
+    ctx.fillRect(sx, ty, sw, 2);
+    ty += 24;
+    cardFont(ctx, 28, 600);
+    ctx.fillStyle = '#5B6170';
+    ctx.fillText('구독 기간', sx, ty);
+    ctx.fillText(data.totalLabel, sx + colW + 24, ty);
+    ty += 42;
+    cardFont(ctx, 46, 800);
+    ctx.fillStyle = '#17191F';
+    ctx.fillText(data.monthsLabel, sx, ty);
+    ctx.fillStyle = cardToneColor(data.totalTone);
+    ctx.fillText(data.totalValue, sx + colW + 24, ty);
+    if (totalSubLines.length) {
+      paintRich(ctx, totalSubLines, sx + colW + 24, ty + 58, 26, 38);
+    }
+    y += sumH + 24;
+
+    /* 본문 섹션 (buildSummary 기준) */
+    for (var bi = 0; bi < data.blocks.length; bi++) {
+      var blk = data.blocks[bi];
+      var bx = PAD + 40;
+      var bw2 = INNER - 80;
+      var lays = [];
+      var contentH = 0;
+      var titleSize = 38;
+      if (blk.title) {
+        while (titleSize > 26 && cardTextWidth(ctx, blk.title, titleSize, 800) > bw2 - 34) titleSize -= 2;
+        contentH += titleSize + 24;
+      }
+      for (var ri = 0; ri < blk.rows.length; ri++) {
+        var lay = layoutCardRow(ctx, blk.rows[ri], bw2);
+        lays.push(lay);
+        contentH += lay.height;
+        if (ri < blk.rows.length - 1) contentH += 14;
+      }
+      var blockH = 34 + contentH + 34;
+      ctx.save();
+      ctx.shadowColor = 'rgba(23,25,31,.07)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#FFFFFF';
+      cardRR(ctx, PAD, y, INNER, blockH, 30);
+      ctx.fill();
+      ctx.restore();
+
+      var ry = y + 34;
+      if (blk.title) {
+        ctx.fillStyle = '#E60012';
+        ctx.beginPath();
+        ctx.arc(bx + 10, ry + titleSize * 0.56, 10, 0, Math.PI * 2);
+        ctx.fill();
+        cardFont(ctx, titleSize, 800);
+        ctx.fillStyle = '#17191F';
+        ctx.fillText(blk.title, bx + 34, ry);
+        ry += titleSize + 24;
+      }
+      for (var rj = 0; rj < lays.length; rj++) {
+        ry = paintCardRow(ctx, lays[rj], bx, ry, bw2);
+        if (rj < lays.length - 1) ry += 14;
+      }
+      y += blockH + 20;
+    }
+
+    /* 하단 명함 / 문의 · 상담 */
+    var sender = data.sender || {};
+    var hasText = !!(sender.branch || sender.name || sender.phone);
+    var hasPhoto = !!cardImg;
+    if (hasText || hasPhoto) {
+      var cx0 = PAD + 40;
+      var cw = INNER - 80;
+      var summaryLines = [];
+      if (hasPhoto && hasText) {
+        var parts = [];
+        if (sender.branch) parts.push(sender.branch);
+        if (sender.name) parts.push(sender.name);
+        if (sender.phone) parts.push(sender.phone);
+        summaryLines = layoutRich(ctx, [{ text: parts.join(' · '), c: '#4B5260', w: 600 }], cw, 30);
+      }
+      var textLays = [];
+      if (!hasPhoto && hasText) {
+        if (sender.branch) textLays.push({ lines: layoutRich(ctx, [{ text: sender.branch, c: '#17191F', w: 800 }], cw, 46), size: 46, lineH: 62 });
+        if (sender.name) textLays.push({ lines: layoutRich(ctx, [{ text: sender.name, c: '#23262E', w: 700 }], cw, 38), size: 38, lineH: 54 });
+        if (sender.phone) textLays.push({ lines: layoutRich(ctx, [{ text: sender.phone, c: '#4B5260', w: 600 }], cw, 36), size: 36, lineH: 52 });
+      }
+      var drawW = 0, drawH = 0;
+      if (hasPhoto) {
+        drawW = cw;
+        drawH = Math.round(cw * cardImg.naturalHeight / Math.max(1, cardImg.naturalWidth));
+        if (drawH > 640) {
+          drawH = 640;
+          drawW = Math.round(drawH * cardImg.naturalWidth / Math.max(1, cardImg.naturalHeight));
+        }
+      }
+      var contactH = 36 + 48 + 16 + 36;
+      if (summaryLines.length) contactH += summaryLines.length * 42 + 18;
+      for (var tli = 0; tli < textLays.length; tli++) {
+        contactH += textLays[tli].lines.length * textLays[tli].lineH;
+        if (tli < textLays.length - 1) contactH += 12;
+      }
+      if (hasPhoto) contactH += drawH;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(23,25,31,.08)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#FFFFFF';
+      cardRR(ctx, PAD, y, INNER, contactH, 30);
+      ctx.fill();
+      ctx.restore();
+
+      var ky = y + 36;
+      cardFont(ctx, 32, 800);
+      ctx.fillStyle = '#E60012';
+      ctx.fillText('문의 · 상담', cx0, ky);
+      ky += 48 + 16;
+      if (summaryLines.length) {
+        ky = paintRich(ctx, summaryLines, cx0, ky, 30, 42) + 18;
+      }
+      for (var ti2 = 0; ti2 < textLays.length; ti2++) {
+        ky = paintRich(ctx, textLays[ti2].lines, cx0, ky, textLays[ti2].size, textLays[ti2].lineH) + 12;
+      }
+      if (hasPhoto) {
+        var px = PAD + Math.round((INNER - drawW) / 2);
+        ctx.save();
+        ctx.shadowColor = 'rgba(23,25,31,.16)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#FFFFFF';
+        cardRR(ctx, px, ky, drawW, drawH, 24);
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        cardRR(ctx, px, ky, drawW, drawH, 24);
+        ctx.clip();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(px, ky, drawW, drawH);
+        ctx.drawImage(cardImg, px, ky, drawW, drawH);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(23,25,31,.14)';
+        ctx.lineWidth = 2;
+        cardRR(ctx, px, ky, drawW, drawH, 24);
+        ctx.stroke();
+      }
+      y += contactH + 20;
+    }
+
+    y += 36;
+    return y;
+  }
+  function renderImageCardCanvas(data, cardImg) {
+    var W = 1080;
+    var scratch = document.createElement('canvas');
+    scratch.width = W;
+    scratch.height = 100;
+    var total = paintImageCard(scratch.getContext('2d'), W, data, cardImg);
+    var H = Math.max(600, Math.ceil(total));
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    paintImageCard(canvas.getContext('2d'), W, data, cardImg);
+    return canvas;
+  }
+  function dataUrlToFile(dataUrl, name) {
+    var idx = dataUrl.indexOf(',');
+    var head = dataUrl.slice(0, idx);
+    var mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+    var bin = atob(dataUrl.slice(idx + 1));
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], name, { type: mime });
+  }
+  function setImageCardMsg(msg, ok) {
+    if (!msg) {
+      el.imageCardMsg.hidden = true;
+      el.imageCardMsg.textContent = '';
+      return;
+    }
+    el.imageCardMsg.hidden = false;
+    el.imageCardMsg.textContent = msg;
+    el.imageCardMsg.className = ok ? 'modal-msg ok' : 'modal-msg';
+  }
+  function triggerImageDownload() {
+    if (!lastCardDataUrl) return;
+    var a = document.createElement('a');
+    a.href = lastCardDataUrl;
+    a.download = 'himart-quote-card.jpg';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  function shareImageCard() {
+    if (!lastCardFile) return;
+    var canFiles = false;
+    if (navigator.share && navigator.canShare) {
+      try { canFiles = !!navigator.canShare({ files: [lastCardFile] }); } catch (e) { canFiles = false; }
+    }
+    if (canFiles) {
+      var p;
+      try {
+        p = navigator.share({
+          files: [lastCardFile],
+          title: '롯데하이마트 가전 구독 견적',
+          text: '롯데하이마트 가전 구독 견적 안내'
+        });
+      } catch (e) {
+        p = Promise.reject(e);
+      }
+      return Promise.resolve(p).then(function () {
+        setImageCardMsg('공유 창으로 이미지를 보냈어요.', true);
+      }, function (err) {
+        if (err && err.name === 'AbortError') return;
+        triggerImageDownload();
+        setImageCardMsg('공유 창을 열 수 없어 이미지를 저장했어요. 카톡에서 사진으로 보내 주세요.', false);
+      });
+    }
+    triggerImageDownload();
+    setImageCardMsg('이 브라우저에서는 바로 공유할 수 없어요. 이미지를 저장했으니 카톡에서 사진으로 보내 주세요.', false);
+  }
+  function openImageCard() {
+    if (imageCardBusy) return;
+    imageCardBusy = true;
+    var fontsP = (document.fonts && document.fonts.ready)
+      ? Promise.resolve(document.fonts.ready).catch(function () {})
+      : Promise.resolve();
+    var data = collectImageCardData();
+    var imgP = data.cardDataUrl
+      ? loadImageEl(data.cardDataUrl).catch(function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([fontsP, imgP]).then(function (res) {
+      var cardImg = res[1];
+      var canvas = renderImageCardCanvas(data, cardImg);
+      lastCardDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      lastCardFile = null;
+      try { lastCardFile = dataUrlToFile(lastCardDataUrl, 'himart-quote-card.jpg'); } catch (e) { lastCardFile = null; }
+      el.imageCardPreview.src = lastCardDataUrl;
+      el.imageCardSave.href = lastCardDataUrl;
+      setImageCardMsg('', false);
+      el.imageCardModal.hidden = false;
+      document.body.classList.add('modal-open');
+      el.sr.textContent = '견적 · 명함 이미지 카드를 만들었습니다';
+      try { el.imageCardCloseBtn.focus({ preventScroll: true }); } catch (e) {}
+      imageCardBusy = false;
+    }).catch(function () {
+      imageCardBusy = false;
+      el.sr.textContent = '이미지 카드를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+    });
+  }
+  function closeImageCard() {
+    if (el.imageCardModal.hidden) return;
+    el.imageCardModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    try { el.imageCardBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
   function flashCopied() {
     clearTimeout(copiedTimer);
     el.copyBtn.classList.add('ok');
@@ -1591,7 +2353,7 @@
     lsSet(K.subModels, JSON.stringify(subModels));
     LEGACY_KEYS.forEach(lsRemove);
 
-    /* 보내는 사람 정보(SENDER_KEY)는 여기서 지우지 않는다 — 사용자가 직접 지울 때만 삭제 */
+    /* 보내는 사람 정보(SENDER_KEY)와 명함 사진(CARD_KEY)은 여기서 지우지 않는다 — 사용자가 직접 지울 때만 삭제 */
     hideFallback();
     renderModels();
     renderSupport();
@@ -1689,6 +2451,28 @@
     el.senderPhone.addEventListener('input', onSenderInput);
     el.senderClear.addEventListener('click', clearSender);
 
+    el.cardFileInput.addEventListener('change', function () {
+      var f = el.cardFileInput.files && el.cardFileInput.files[0];
+      el.cardFileInput.value = '';
+      if (f) handleCardFile(f);
+    });
+    el.cardChangeBtn.addEventListener('click', function () { el.cardFileInput.click(); });
+    el.cardDeleteBtn.addEventListener('click', clearSenderCard);
+
+    el.imageCardBtn.addEventListener('click', openImageCard);
+    el.imageCardShareBtn.addEventListener('click', shareImageCard);
+    el.imageCardCloseBtn.addEventListener('click', closeImageCard);
+    el.imageCardX.addEventListener('click', closeImageCard);
+    el.imageCardModal.addEventListener('click', function (e) {
+      if (e.target === el.imageCardModal) closeImageCard();
+    });
+    el.imageCardSave.addEventListener('click', function () {
+      setImageCardMsg('이미지를 저장했어요. 갤러리나 다운로드에서 확인해 주세요.', true);
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && !el.imageCardModal.hidden) closeImageCard();
+    });
+
     el.copyBtn.addEventListener('click', copySummary);
     el.fallbackClose.addEventListener('click', hideFallback);
     el.resetBtn.addEventListener('click', onReset);
@@ -1782,6 +2566,21 @@
     el.senderName = $('senderName');
     el.senderPhone = $('senderPhone');
     el.senderClear = $('senderClear');
+    el.cardEmpty = $('cardEmpty');
+    el.cardPreview = $('cardPreview');
+    el.cardPreviewImg = $('cardPreviewImg');
+    el.cardFileInput = $('cardFileInput');
+    el.cardChangeBtn = $('cardChangeBtn');
+    el.cardDeleteBtn = $('cardDeleteBtn');
+    el.cardHintText = $('cardHintText');
+    el.imageCardBtn = $('imageCardBtn');
+    el.imageCardModal = $('imageCardModal');
+    el.imageCardPreview = $('imageCardPreview');
+    el.imageCardMsg = $('imageCardMsg');
+    el.imageCardShareBtn = $('imageCardShareBtn');
+    el.imageCardSave = $('imageCardSave');
+    el.imageCardCloseBtn = $('imageCardCloseBtn');
+    el.imageCardX = $('imageCardX');
 
     wire();
     loadAll();
