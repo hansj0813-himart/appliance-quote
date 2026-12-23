@@ -812,6 +812,7 @@
   }
 
 </style>
+<script data-goatcounter="https://hansj08.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main class="wrap">
@@ -2373,6 +2374,7 @@
   }
   function openImageCard() {
     if (imageCardBusy) return;
+    try { if (window.goatcounter && typeof window.goatcounter.count === 'function') window.goatcounter.count({ path: 'open-image-card', title: '견적·명함 이미지 카드', event: true }); } catch (_) {}
     imageCardBusy = true;
     var fontsP = (document.fonts && document.fonts.ready)
       ? Promise.resolve(document.fonts.ready).catch(function () {})
@@ -2709,6 +2711,7 @@
   function copySummary() {
     if (!el.fallback.hidden) { hideFallback(); return; }
     if (copyBusy) return;
+    try { if (window.goatcounter && typeof window.goatcounter.count === 'function') window.goatcounter.count({ path: 'copy-kakao-summary', title: '카톡 견적 요약 복사', event: true }); } catch (_) {}
 
     var text = buildSummary();
     var finish = function (viaClipboardApi) {
