@@ -671,6 +671,146 @@
   .modal-msg.ok { background: var(--fill); color: var(--good); }
   .modal-msg[hidden] { display: none; }
 
+  /* ── 앱 설치 배너 ─────────────────────────── */
+  .install-bar {
+    grid-column: 1 / -1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 6px 12px 12px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 1px solid rgb(24 25 30 / .08);
+    box-shadow: 0 2px 10px rgb(24 25 30 / .05);
+  }
+  .install-bar[hidden] { display: none; }
+  .install-ico {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--brand-tint);
+    color: var(--brand-text);
+  }
+  .install-ico .glyph { width: 19px; height: 19px; }
+  .install-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; padding-top: 1px; }
+  .install-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .install-sub { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--quiet); }
+  .install-sub[hidden] { display: none; }
+  .install-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .install-btn {
+    appearance: none;
+    border: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 160ms ease-out;
+  }
+  .install-btn:active { transform: scale(.97); }
+  .install-btn.primary { background: var(--brand); color: #FFFFFF; }
+  .install-btn.primary:hover { background: var(--brand-strong); }
+  .install-btn.ghost { background: var(--fill); color: var(--text); border: 1px solid rgb(24 25 30 / .08); }
+  .install-btn.ghost[hidden] { display: none; }
+  .install-x {
+    appearance: none;
+    border: 0;
+    flex: 0 0 44px;
+    width: 44px;
+    min-height: 44px;
+    margin: -4px 0 0 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .install-x:active { background: var(--fill); }
+  .install-btn:focus-visible, .install-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--brand); }
+  @media (prefers-color-scheme: dark) {
+    .install-bar { border-color: rgb(255 255 255 / .09); box-shadow: none; }
+    .install-btn.ghost { border-color: rgb(255 255 255 / .10); }
+  }
+  @media (max-width: 360px) {
+    .install-bar { padding: 11px 4px 11px 10px; gap: 8px; }
+    .install-ico { width: 30px; height: 30px; }
+    .install-title { font-size: 13px; }
+    .install-btn { padding: 0 12px; font-size: 12.5px; }
+  }
+
+  /* ── 앱 설치 방법 모달 ─────────────────────── */
+  .install-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .install-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .install-step-n {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .install-step-tx { flex: 1 1 auto; min-width: 0; padding-top: 1px; }
+  .install-tip { margin: 10px 2px 0; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .install-tip[hidden] { display: none; }
+
+  /* ── 토스트 ────────────────────────────────── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 90;
+    transform: translate(-50%, 8px);
+    max-width: calc(100vw - 32px);
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: #18191E;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    box-shadow: 0 10px 24px rgb(0 0 0 / .28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast[hidden] { display: none; }
+  @media (prefers-color-scheme: dark) {
+    .toast { background: #F4F5F7; color: #18191E; }
+  }
+
 </style>
 </head>
 <body>
@@ -683,6 +823,19 @@
     <h1 class="topbar-title">가전 구독 계산기</h1>
     <span class="topbar-tag">구독 전용</span>
   </header>
+
+  <section class="install-bar" id="installBar" aria-labelledby="installTitle" hidden>
+    <span class="install-ico" aria-hidden="true"><svg class="glyph" viewBox="0 0 24 24" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><path d="M12 7v7.5"/><path d="M8.9 11.6 12 14.7l3.1-3.1"/><path d="M10.4 18.6h3.2"/></svg></span>
+    <div class="install-body">
+      <p class="install-title" id="installTitle">홈 화면에 추가해 앱처럼 쓰세요</p>
+      <p class="install-sub" id="installSub" hidden></p>
+      <div class="install-acts">
+        <button class="install-btn primary" id="installCta" type="button">앱으로 설치</button>
+        <button class="install-btn ghost" id="installCopy" type="button" hidden>주소 복사</button>
+      </div>
+    </div>
+    <button class="install-x" id="installClose" type="button" aria-label="앱 설치 안내 닫기">×</button>
+  </section>
 
   <section class="hero" aria-labelledby="heroLabel">
     <p class="hero-label" id="heroLabel">월 실 부담 구독료</p>
@@ -946,6 +1099,22 @@
     </div>
   </div>
 </div>
+
+<div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 class="modal-title" id="installModalTitle">홈 화면에 추가하기</h2>
+      <button class="modal-x" id="installModalX" type="button" aria-label="설치 방법 닫기">×</button>
+    </div>
+    <ol class="install-steps" id="installSteps"></ol>
+    <p class="install-tip" id="installTip" hidden></p>
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="installModalCloseBtn" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <p class="sr" id="sr" role="status" aria-live="polite"></p>
 
@@ -2238,6 +2407,272 @@
     try { el.imageCardBtn.focus({ preventScroll: true }); } catch (e) {}
   }
 
+  /* ── 앱 설치(PWA) 배너 · 설치 방법 안내 ──────────
+     - 닫기 상태는 견적 상태 키(K)·LEGACY_KEYS·onReset 과 완전히 분리된 전용 키(7일)를 쓴다.
+     - 미설치 브라우저에서만 배너를 띄우고, 이미 설치된 앱(standalone)에서는 완전히 숨긴다. */
+  var INSTALL_DISMISS_KEY = 'aq_install_banner_dismissed';
+  var INSTALL_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+  var deferredInstallPrompt = null;
+  var installMode = 'other';
+  var toastTimer = null;
+
+  var INSTALL_TEXT = {
+    kakao: {
+      title: '카톡 브라우저에서는 앱 설치가 안 돼요',
+      sub: '크롬 같은 외부 브라우저로 열면 홈 화면에 설치할 수 있어요',
+      cta: '크롬/외부 브라우저로 열기',
+      copy: true
+    },
+    prompt: {
+      title: '홈 화면에 추가해 앱처럼 쓰세요',
+      sub: '주소창 없이 전체 화면으로 열려요',
+      cta: '앱으로 설치',
+      copy: false
+    },
+    ios: {
+      title: '아이폰 홈 화면에 추가하기',
+      sub: '사파리 공유 버튼으로 2단계면 끝나요',
+      cta: '설치 방법 보기',
+      copy: false
+    },
+    other: {
+      title: '홈 화면에 추가해 앱처럼 쓰세요',
+      sub: '브라우저 메뉴에서 앱처럼 설치할 수 있어요',
+      cta: '앱 설치 방법',
+      copy: false
+    }
+  };
+
+  var INSTALL_STEPS = {
+    ios: {
+      title: '아이폰 홈 화면에 추가하기',
+      steps: [
+        '화면 아래 공유 버튼(□↑)을 누르세요',
+        "'홈 화면에 추가'를 선택하세요"
+      ],
+      tip: '사파리에서 열면 홈 화면에 앱처럼 추가할 수 있어요.'
+    },
+    other: {
+      title: '앱 설치 방법',
+      steps: [
+        '브라우저 오른쪽 위 메뉴(⋮)를 누르세요',
+        "'홈 화면에 추가' 또는 '앱 설치'를 선택하세요"
+      ],
+      tip: '크롬·삼성 인터넷에서 홈 화면에 앱처럼 설치할 수 있어요.'
+    }
+  };
+
+  function isStandaloneMode() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+
+  function currentInstallMode() {
+    if (isStandaloneMode()) return 'standalone';
+    var ua = navigator.userAgent || '';
+    if (/KAKAOTALK/i.test(ua)) return 'kakao';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (deferredInstallPrompt) return 'prompt';
+    return 'other';
+  }
+
+  function isInstallDismissed() {
+    var v = lsGet(INSTALL_DISMISS_KEY);
+    if (!v) return false;
+    var t = parseInt(v, 10);
+    if (isFinite(t) && t > Date.now()) return true;
+    lsRemove(INSTALL_DISMISS_KEY);
+    return false;
+  }
+
+  function showToast(msg) {
+    if (!el.toast) return;
+    clearTimeout(toastTimer);
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    el.toast.classList.add('show');
+    toastTimer = setTimeout(function () {
+      el.toast.classList.remove('show');
+      el.toast.hidden = true;
+    }, 2600);
+  }
+
+  function renderInstallBar() {
+    if (!el.installBar) return;
+    var mode = currentInstallMode();
+    installMode = mode;
+    if (mode === 'standalone' || isInstallDismissed()) {
+      el.installBar.hidden = true;
+      return;
+    }
+    var t = INSTALL_TEXT[mode] || INSTALL_TEXT.other;
+    el.installTitle.textContent = t.title;
+    el.installSub.textContent = t.sub;
+    el.installSub.hidden = !t.sub;
+    el.installCta.textContent = t.cta;
+    el.installCopy.hidden = !t.copy;
+    el.installBar.setAttribute('data-mode', mode);
+    el.installBar.hidden = false;
+  }
+
+  function dismissInstallBar() {
+    lsSet(INSTALL_DISMISS_KEY, String(Date.now() + INSTALL_DISMISS_MS));
+    el.installBar.hidden = true;
+  }
+
+  function openInstallHelp() {
+    var key = installMode === 'ios' ? 'ios' : 'other';
+    var info = INSTALL_STEPS[key];
+    el.installModalTitle.textContent = info.title;
+    el.installSteps.innerHTML = '';
+    info.steps.forEach(function (s, i) {
+      var li = document.createElement('li');
+      li.className = 'install-step';
+      var n = document.createElement('span');
+      n.className = 'install-step-n';
+      n.textContent = String(i + 1);
+      var tx = document.createElement('span');
+      tx.className = 'install-step-tx';
+      tx.textContent = s;
+      li.appendChild(n);
+      li.appendChild(tx);
+      el.installSteps.appendChild(li);
+    });
+    el.installTip.textContent = info.tip || '';
+    el.installTip.hidden = !info.tip;
+    el.installModal.hidden = false;
+    document.body.classList.add('modal-open');
+    el.sr.textContent = info.title;
+    try { el.installModalCloseBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeInstallHelp() {
+    if (el.installModal.hidden) return;
+    el.installModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    try { el.installCta.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyInstallUrl() {
+    var url = location.href;
+    function done(ok) {
+      showToast(ok ? '주소를 복사했어요. 크롬에 붙여넣어 열어 주세요.' : '주소 복사가 안 됐어요. 주소창을 길게 눌러 복사해 주세요.');
+      el.sr.textContent = ok ? '주소를 복사했습니다' : '주소를 복사하지 못했습니다';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(legacyCopy(url)); });
+    } else {
+      done(legacyCopy(url));
+    }
+  }
+
+  function openExternalFromKakao() {
+    var target = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    try { location.href = target; } catch (e) {}
+  }
+
+  function onInstallClick() {
+    if (installMode === 'kakao') {
+      openExternalFromKakao();
+      return;
+    }
+    if (installMode === 'prompt' && deferredInstallPrompt) {
+      var p = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) {
+          p.userChoice.then(function (c) {
+            if (c && c.outcome === 'accepted') {
+              lsSet(INSTALL_DISMISS_KEY, String(Date.now() + INSTALL_DISMISS_MS));
+              el.installBar.hidden = true;
+              showToast('홈 화면에 앱으로 설치했어요');
+              el.sr.textContent = '홈 화면에 앱으로 설치했습니다';
+            } else {
+              renderInstallBar();
+            }
+          }, function () { renderInstallBar(); });
+        }
+      } catch (e) {
+        openInstallHelp();
+      }
+      return;
+    }
+    openInstallHelp();
+  }
+
+  function initInstall() {
+    if (!el.installBar) return;
+
+    el.installCta.addEventListener('click', onInstallClick);
+    el.installCopy.addEventListener('click', copyInstallUrl);
+    el.installClose.addEventListener('click', dismissInstallBar);
+    el.installModalCloseBtn.addEventListener('click', closeInstallHelp);
+    el.installModalX.addEventListener('click', closeInstallHelp);
+    el.installModal.addEventListener('click', function (e) {
+      if (e.target === el.installModal) closeInstallHelp();
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && !el.installModal.hidden) closeInstallHelp();
+    });
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (currentInstallMode() !== 'standalone') renderInstallBar();
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      lsSet(INSTALL_DISMISS_KEY, String(Date.now() + INSTALL_DISMISS_MS));
+      if (el.installBar) el.installBar.hidden = true;
+      if (el.installModal && !el.installModal.hidden) closeInstallHelp();
+      showToast('홈 화면에 앱으로 설치했어요');
+      el.sr.textContent = '홈 화면에 앱으로 설치했습니다';
+    });
+    try {
+      var mq = window.matchMedia && window.matchMedia('(display-mode: standalone)');
+      if (mq) {
+        var onChange = function () { renderInstallBar(); };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+    } catch (e) {}
+
+    renderInstallBar();
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    var host = location.hostname;
+    if (location.protocol !== 'https:' && host !== 'localhost' && host !== '127.0.0.1') return;
+    var doReg = function () {
+      try {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      } catch (e) {}
+    };
+    if (document.readyState === 'complete') doReg();
+    else window.addEventListener('load', doReg);
+  }
+
   function flashCopied() {
     clearTimeout(copiedTimer);
     el.copyBtn.classList.add('ok');
@@ -2581,6 +3016,19 @@
     el.imageCardSave = $('imageCardSave');
     el.imageCardCloseBtn = $('imageCardCloseBtn');
     el.imageCardX = $('imageCardX');
+    el.installBar = $('installBar');
+    el.installTitle = $('installTitle');
+    el.installSub = $('installSub');
+    el.installCta = $('installCta');
+    el.installCopy = $('installCopy');
+    el.installClose = $('installClose');
+    el.installModal = $('installModal');
+    el.installModalTitle = $('installModalTitle');
+    el.installSteps = $('installSteps');
+    el.installTip = $('installTip');
+    el.installModalCloseBtn = $('installModalCloseBtn');
+    el.installModalX = $('installModalX');
+    el.toast = $('toast');
 
     wire();
     loadAll();
@@ -2590,6 +3038,8 @@
     renderCardDisc();
     renderUnits();
     updateAll();
+    initInstall();
+    registerServiceWorker();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
